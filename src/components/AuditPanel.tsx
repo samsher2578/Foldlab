@@ -23,6 +23,19 @@ function IssueCard({
   highlighted: boolean;
   onToggle: () => void;
 }) {
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
+  const copySelector = async () => {
+    try {
+      await navigator.clipboard.writeText(i.selector);
+      setCopyError(null);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (e) {
+      console.error('[foldlab] copy selector failed', e);
+      setCopyError('Could not copy to the clipboard.');
+    }
+  };
   return (
     <li className="issue" data-testid="audit-issue" data-kind={i.kind} data-severity={i.severity}>
       <div className="row">
@@ -52,7 +65,11 @@ function IssueCard({
         <button type="button" className="btn" aria-pressed={highlighted} onClick={onToggle}>
           {highlighted ? 'Remove highlight' : 'Highlight element'}
         </button>
+        <button type="button" className="btn" onClick={copySelector} data-testid="audit-copy-selector">
+          {copied ? 'Copied' : 'Copy selector'}
+        </button>
       </div>
+      {copyError && <div className="small warn-text">{copyError}</div>}
     </li>
   );
 }

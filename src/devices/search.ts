@@ -1,8 +1,11 @@
 import type { DeviceCategory, DeviceProfile } from './types';
 
-export type CategoryFilter = 'all' | 'favorites' | DeviceCategory | 'custom';
+export type CategoryFilter = 'all' | 'favorites' | 'released' | 'conceptual' | DeviceCategory | 'custom';
 
-export const CATEGORY_LABEL: Record<Exclude<CategoryFilter, 'all' | 'favorites'>, string> = {
+export const CATEGORY_LABEL: Record<
+  Exclude<CategoryFilter, 'all' | 'favorites' | 'released' | 'conceptual'>,
+  string
+> = {
   'book-foldable': 'Book-style',
   'flip-foldable': 'Flip-style',
   'dual-screen': 'Dual-screen',
@@ -57,6 +60,8 @@ export function matchesFilter(
   if (filter === 'all') return true;
   if (filter === 'favorites') return favorites.includes(d.id);
   if (filter === 'custom') return !!d.custom;
+  if (filter === 'released') return !d.custom && d.availability !== 'conceptual';
+  if (filter === 'conceptual') return d.availability === 'conceptual';
   return d.category === filter && !d.custom;
 }
 

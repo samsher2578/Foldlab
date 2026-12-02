@@ -1,5 +1,5 @@
 import { getBuiltInDevice } from '@/devices/profiles';
-import { rotationPatch, supportedFoldStates, defaultConfig } from '@/emulation/resolve';
+import { foldPatch, rotationPatch, supportedFoldStates, defaultConfig } from '@/emulation/resolve';
 import { SessionManager, type SessionStore, type TabInfo } from '@/emulation/manager';
 import { ChromeDebuggerTransport } from '@/emulation/transport';
 import type { SessionRecord } from '@/emulation/types';
@@ -192,7 +192,7 @@ async function runCommand(command: string): Promise<void> {
     const states = supportedFoldStates(profile);
     const i = states.indexOf(rec.resolved?.fold ?? rec.config.fold);
     const next = states[(i + 1) % states.length];
-    if (next) await manager.update(tab.id, { fold: next });
+    if (next) await manager.update(tab.id, foldPatch(profile, rec.config, next));
   } else if (command === 'rotate') {
     await manager.update(tab.id, rotationPatch(rec.config, rec.resolved));
   }

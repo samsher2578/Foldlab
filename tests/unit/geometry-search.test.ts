@@ -106,6 +106,11 @@ describe('device library: discoverability and search', () => {
     expect(search('no such phone zzz')).toEqual([]);
     expect(normalize('Z Fold-7')).toBe('zfold7');
   });
+  it('the iPhone Duo is discoverable by name and common aliases', () => {
+    for (const q of ['iphone duo', 'iPhone', 'iphone fold', 'Apple', 'ios', 'duo']) {
+      expect(search(q), q).toContain('iPhone Duo');
+    }
+  });
   it('latest officially released Samsung Flip/Fold models are included', () => {
     const flips = BUILT_IN_DEVICES.filter((d) => d.family === 'Samsung Galaxy Z Flip').map((d) => d.model);
     expect(flips).toEqual(
@@ -146,7 +151,7 @@ describe('device library: discoverability and search', () => {
     expect(search('', 'tri-fold')).toEqual(
       expect.arrayContaining(['Galaxy Z TriFold', 'Mate XT Ultimate Design']),
     );
-    expect(search('', 'dual-screen')).toEqual(['Surface Duo', 'Surface Duo 2']);
+    expect(search('', 'dual-screen')).toEqual(['Surface Duo', 'Surface Duo 2', 'Concept dual-screen']);
     expect(matchesFilter(BUILT_IN_DEVICES[0]!, 'favorites', [BUILT_IN_DEVICES[0]!.id])).toBe(true);
     expect(matchesFilter(BUILT_IN_DEVICES[0]!, 'favorites', [])).toBe(false);
   });

@@ -16,6 +16,10 @@ Manifest permissions: `debugger`, `sidePanel`, `storage`, `tabs`. There are **no
 - `webRequest`/`declarativeNetRequest`: Foldlab never modifies headers, CSP or X-Frame-Options.
 - `scripting`, `cookies`, `history`, `bookmarks`, `identity`, `notifications`: not needed.
 
+## 0.3.0 note
+
+No permission was added, removed or widened. Screenshot export, the gallery, ZIP download, comparison and clipboard copy run in the side panel with no extra permission: files are saved with a normal `<a download>` link, and the clipboard is written only from a click (`navigator.clipboard.write` in a focused extension page). Debugger access remains user-initiated (Start), limited to the one tab you start, and detached on Stop, tab close or Chrome's Cancel; Chrome's debugging notice is never hidden by the extension.
+
 ## 0.2.0 note
 
-No permission was added. Reading and resizing the browser window (`chrome.windows.getCurrent/get/update`, used for Fit and the opt-in "Fit window to device") needs no manifest permission. Resizing only happens on an explicit click and the original bounds are restored on Stop.
+No permission was added. Reading and resizing the browser window (`chrome.windows.getCurrent/get/update`, used for Fit and the opt-in "Fit window to device") needs no manifest permission. Since 0.3.0 resizing happens only when the optional window-fit mode is switched on or its button is clicked; the original bounds are restored on Stop.

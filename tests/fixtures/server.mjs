@@ -20,6 +20,8 @@ export function startFixtureServer(port = 0) {
         return html(read('basic.html'));
       case '/audit.html':
         return html(read('audit.html'));
+      case '/long.html':
+        return html(read('long.html'));
       case '/webflow.html':
         return html(read('webflow.html'));
       case '/noframe.html':

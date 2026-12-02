@@ -4,6 +4,7 @@ import { buildMetricsParams, buildMobileUserAgent } from '@/emulation/commands';
 import {
   defaultConfig,
   computeScale,
+  foldPatch,
   hingeFeature,
   hingeRect,
   resolveEmulation,
@@ -157,5 +158,47 @@ describe('CDP parameter construction', () => {
     expect(computeScale(0.75, big, { width: 10, height: 10 })).toBe(0.75); // fixed zoom ignores the area
     expect(computeScale(5, big, { width: 10, height: 10 })).toBe(1.5);
     expect(computeScale(0.01, big, { width: 10, height: 10 })).toBe(0.25);
+  });
+});
+
+describe('iPhone Duo (iOS user agent)', () => {
+  const duo = getBuiltInDevice('apple-iphone-duo')!;
+  it('is registered with Apple-stated physical specs and an honest, derived CSS viewport', () => {
+    expect(duo.verification).toBe('physical-verified');
+    expect(duo.physicalSource?.url).toBe('https://www.apple.com/iphone-duo/specs/');
+    expect(duo.cssSource).toBeUndefined(); // Apple states no CSS viewport
+    expect(duo.main.resolution).toEqual({ width: 2670, height: 1878 });
+    expect(duo.cover.resolution).toEqual({ width: 1398, height: 2034 });
+    expect(duo.main.css).toEqual({ width: 890, height: 626 });
+    expect(duo.cover.css).toEqual({ width: 466, height: 678 });
+    expect(duo.notes).toMatch(/not Safari\/WebKit/);
+  });
+  it('sends a Safari-style UA without client hints', () => {
+    const ua = buildMobileUserAgent(duo, 'Mozilla/5.0 Chrome/158.0.0.0 Safari/537.36');
+    expect(ua.userAgent).toMatch(
+      /^Mozilla\/5\.0 \(iPhone; CPU iPhone OS 27_0 like Mac OS X\) AppleWebKit\/605\.1\.15/,
+    );
+    expect(ua.userAgent).toContain('Mobile/15E148 Safari/604.1');
+    expect(ua.platform).toBe('iPhone');
+    expect(ua.userAgentMetadata).toBeUndefined();
+  });
+  it('unfolds landscape-shaped with a vertical hinge; folded uses the portrait cover', () => {
+    const open = resolveEmulation(duo, defaultConfig(duo));
+    expect(open).toMatchObject({ width: 890, height: 626, orientation: 'landscape' });
+    expect(
+      resolveEmulation(duo, { ...defaultConfig(duo), fold: 'half-folded' }).displayFeature?.orientation,
+    ).toBe('vertical');
+    const c = defaultConfig(duo);
+    expect(foldPatch(duo, c, 'folded')).toMatchObject({ fold: 'folded', orientation: 'portrait' });
+    const { fold, orientation } = foldPatch(duo, c, 'folded');
+    expect(resolveEmulation(duo, { ...c, fold, ...(orientation ? { orientation } : {}) })).toMatchObject({
+      width: 466,
+      height: 678,
+      display: 'cover',
+    });
+    // moving between displays of the same kind keeps the orientation; book foldables are portrait on both displays
+    expect(foldPatch(duo, c, 'half-folded')).toEqual({ fold: 'half-folded' });
+    const f5 = getBuiltInDevice('samsung-galaxy-z-fold5')!;
+    expect(foldPatch(f5, defaultConfig(f5), 'folded').orientation).toBe('portrait');
   });
 });

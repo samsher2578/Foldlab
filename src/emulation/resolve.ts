@@ -152,3 +152,19 @@ export function rotationPatch(
   const current = resolved?.orientation ?? config.orientation;
   return { orientation: current === 'portrait' ? 'landscape' : 'portrait' };
 }
+
+/**
+ * Patch for switching fold state. Moving between the cover and the main display resets the orientation to the NEW
+ * display's natural shape (e.g. an iPhone Duo unfolds landscape-shaped but folds into a portrait cover), so the cover
+ * does not appear rotated just because the main display's natural shape differs.
+ */
+export function foldPatch(
+  profile: DeviceProfile,
+  config: SimulationConfig,
+  target: FoldState,
+): { fold: FoldState; orientation?: Orientation; customViewport?: null } {
+  const usesCover = (f: FoldState) => f === 'folded';
+  if (usesCover(config.fold) === usesCover(target)) return { fold: target };
+  const next = usesCover(target) ? profile.cover : profile.main;
+  return { fold: target, orientation: shapeOf(next.css.width, next.css.height), customViewport: null };
+}

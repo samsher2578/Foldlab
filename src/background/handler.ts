@@ -2,8 +2,17 @@ import { runAudit, highlightIssues } from '@/audit/runner';
 import { availableArea, windowTargetFor } from '@/emulation/geometry';
 import { FoldlabError, normalizeError } from '@/emulation/errors';
 import type { SessionManager, TabInfo } from '@/emulation/manager';
-import { captureViewport } from '@/screenshots/capture';
-import type { ErrorPayload, Request, ResponseMap, TargetInfo, ScreenshotResult } from '@/types/messages';
+import { captureFullPage, captureViewport } from '@/screenshots/capture';
+import { foldPatch } from '@/emulation/resolve';
+import type { SessionRecord } from '@/emulation/types';
+import type {
+  ErrorPayload,
+  Request,
+  ResponseMap,
+  ScreenshotMode,
+  TargetInfo,
+  ScreenshotResult,
+} from '@/types/messages';
 import { describeRestriction, isRestrictedUrl, normalizeUserUrl } from '@/utils/url';
 
 export interface BrowserPort {
@@ -41,22 +50,57 @@ export function createHandler(manager: SessionManager, browser: BrowserPort) {
     restricted: isRestrictedUrl(t.url),
   });
 
-  async function screenshot(
-    tabId: number,
-    mode: 'current' | 'folded' | 'unfolded',
-  ): Promise<ScreenshotResult> {
+  /** Put the window back to the size/position it had before Foldlab resized it. */
+  async function restoreWindowTo(w: NonNullable<SessionRecord['windowRestore']>): Promise<void> {
+    await browser.updateWindow(w.windowId, { left: w.left, top: w.top, width: w.width, height: w.height });
+  }
+
+  /** One capture operation per tab at a time: overlapping requests are refused instead of interleaving. */
+  const capturing = new Set<number>();
+  const MAX_RESPONSE_CHARS = 48 * 1024 * 1024;
+
+  async function screenshot(tabId: number, mode: ScreenshotMode): Promise<ScreenshotResult[]> {
     const rec0 = manager.get(tabId);
     if (!rec0) throw new FoldlabError('no-session', 'Start the simulation before taking a screenshot.');
+    if (capturing.has(tabId))
+      throw new FoldlabError('busy', 'A screenshot is already being captured. Wait for it to finish.');
     const profile = manager.profileOf(rec0);
-    if (mode === 'current' || rec0.resolved?.fold === mode) {
-      return manager.withTab(tabId, (rec) => captureViewport(manager.engine, rec, profile));
+    const baseConfig = rec0.config;
+    const wantStates: ('unfolded' | 'folded')[] =
+      mode === 'both' ? ['unfolded', 'folded'] : mode === 'folded' || mode === 'unfolded' ? [mode] : [];
+    for (const st of wantStates) {
+      if (!profile.postures.includes(st)) {
+        throw new FoldlabError('unsupported', `${profile.model} does not support the ${st} state.`);
+      }
     }
-    if (!profile.postures.includes(mode)) {
-      throw new FoldlabError('unsupported', `${profile.model} does not support the ${mode} state.`);
+    capturing.add(tabId);
+    try {
+      const results = await captureResults();
+      // Runtime messages are limited (64 MiB). Refuse clearly instead of failing with an opaque messaging error.
+      const chars = results.reduce((n, r) => n + r.png.length, 0);
+      if (chars > MAX_RESPONSE_CHARS) {
+        throw new FoldlabError(
+          'unsupported',
+          'The capture is too large to transfer to the panel. Use the current viewport, or a device with a smaller screen.',
+        );
+      }
+      return results;
+    } finally {
+      capturing.delete(tabId);
     }
-    return manager.withTemporaryConfig(tabId, { fold: mode }, (rec) =>
-      captureViewport(manager.engine, rec, profile),
-    );
+
+    async function captureResults(): Promise<ScreenshotResult[]> {
+      if (mode === 'current')
+        return [await manager.withTab(tabId, (rec) => captureViewport(manager.engine, rec, profile))];
+      if (mode === 'full-page')
+        return [await manager.withTab(tabId, (rec) => captureFullPage(manager.engine, rec, profile))];
+      // folded / unfolded / both: temporary states, original configuration and scroll position always restored
+      return await manager.withTemporaryStates(
+        tabId,
+        wantStates.map((st) => foldPatch(profile, baseConfig, st)),
+        (rec) => captureViewport(manager.engine, rec, profile),
+      );
+    }
   }
 
   async function handle<K extends Request['type']>(
@@ -98,7 +142,10 @@ export function createHandler(manager: SessionManager, browser: BrowserPort) {
         }
         const area = availableArea(req.geometry, rec.areaCalibration);
         const scale = rec.config.zoom === 'fit' ? 1 : rec.config.zoom;
-        const target = windowTargetFor(rec.resolved, scale, area, win, req.screen);
+        const target = windowTargetFor(rec.resolved, scale, area, win, {
+          width: req.screen.width,
+          height: req.screen.height,
+        });
         await manager.setWindowRestore(req.tabId, {
           windowId: win.id,
           left: win.left,
@@ -106,23 +153,34 @@ export function createHandler(manager: SessionManager, browser: BrowserPort) {
           width: win.width,
           height: win.height,
         });
-        await browser.updateWindow(win.id, { width: target.width, height: target.height });
+        // Center the (now exactly page-sized) window on the screen it is on, so the site is visually centered.
+        const leftPos = Math.round(req.screen.left + (req.screen.width - target.width) / 2);
+        const topPos = Math.round(req.screen.top + (req.screen.height - target.height) / 2);
+        await browser.updateWindow(win.id, {
+          left: leftPos,
+          top: topPos,
+          width: target.width,
+          height: target.height,
+        });
         // Chrome enforces a minimum window size; report honestly what was achieved instead of assuming success.
-        const after = (await browser.getWindow(win.id)) ?? { ...win, ...target };
+        let after = (await browser.getWindow(win.id)) ?? { ...win, ...target };
+        let left = leftPos;
+        let top = topPos;
+        if (after.width !== target.width || after.height !== target.height) {
+          // Chrome refused the exact size (minimum window size): re-center using the size it actually gave.
+          left = Math.round(req.screen.left + (req.screen.width - after.width) / 2);
+          top = Math.round(req.screen.top + (req.screen.height - after.height) / 2);
+          await browser.updateWindow(win.id, { left, top });
+          after = (await browser.getWindow(win.id)) ?? after;
+        }
         const chromeW = win.width - area.width;
         const areaAfterW = after.width - chromeW;
         const blankPx = Math.max(0, Math.round(areaAfterW - Math.ceil(rec.resolved.width * target.scale)));
-        return { ...target, actualWidth: after.width, actualHeight: after.height, blankPx };
+        return { ...target, left, top, actualWidth: after.width, actualHeight: after.height, blankPx };
       }
       case 'restoreWindow': {
         const w = manager.takeWindowRestore(req.tabId);
-        if (w)
-          await browser.updateWindow(w.windowId, {
-            left: w.left,
-            top: w.top,
-            width: w.width,
-            height: w.height,
-          });
+        if (w) await restoreWindowTo(w);
         return null;
       }
       case 'update':
@@ -132,12 +190,7 @@ export function createHandler(manager: SessionManager, browser: BrowserPort) {
         const warnings = await manager.stop(req.tabId);
         if (restore) {
           try {
-            await browser.updateWindow(restore.windowId, {
-              left: restore.left,
-              top: restore.top,
-              width: restore.width,
-              height: restore.height,
-            });
+            await restoreWindowTo(restore);
           } catch (e) {
             warnings.push(`restore window size: ${normalizeError(e).message}`);
           }

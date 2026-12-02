@@ -59,9 +59,9 @@ const slug = (n) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
     .slice(0, 40);
-const savePng = (name, dataUrl) => {
+const savePng = (name, base64) => {
   const png = `docs/screenshots/sites/${name}.png`;
-  writeFileSync(png, Buffer.from(dataUrl.split(',')[1], 'base64'));
+  writeFileSync(png, Buffer.from(base64, 'base64'));
   try {
     // macOS only: keep the repository small by storing JPEG
     execSync(`sips -s format jpeg -s formatOptions 70 "${png}" --out "${png.replace(/\.png$/, '.jpg')}"`, {
@@ -106,14 +106,14 @@ async function deviceSweep(page, send, tabId, name) {
       hscroll: document.documentElement.scrollWidth > innerWidth + 1,
     }));
     const shot = await send({ type: 'screenshot', tabId, mode: 'current' });
-    if (shot.ok) savePng(`${name}-${label}`, shot.data.dataUrl);
+    if (shot.ok) savePng(`${name}-${label}`, shot.data[0].png);
     out.push({
       label,
       ok: u.ok,
       viewport: u.ok ? `${u.data.resolved.width}x${u.data.resolved.height}@${u.data.resolved.dpr}` : u.error,
       scale: u.ok ? u.data.scale : null,
       page: m,
-      shot: shot.ok ? `${shot.data.width}x${shot.data.height}` : shot.error?.message,
+      shot: shot.ok ? `${shot.data[0].width}x${shot.data[0].height}` : shot.error?.message,
     });
     console.log('  sweep', label, JSON.stringify(out.at(-1)));
   }
@@ -198,10 +198,19 @@ async function trySite(name, url, opts = {}) {
       tabId,
       options: { viewport: { width: 0, height: 0 }, hinge: null, webflow: true, maxIssues: 60 },
     });
-    if (shot.ok) savePng(slug(name), shot.data.dataUrl);
+    if (shot.ok) savePng(slug(name), shot.data[0].png);
+    // 0.3.0 capture modes on real sites: full page (scroll + lazy-load pass) and both folded/unfolded
+    const full = await send({ type: 'screenshot', tabId, mode: 'full-page' });
+    const both = await send({ type: 'screenshot', tabId, mode: 'both' });
+    row.details.fullPage = full.ok
+      ? `${full.data[0].width}x${full.data[0].height}px${full.data[0].truncated ? ' (truncated at the capture limit)' : ''}`
+      : `ERROR ${full.error?.message}`;
+    row.details.both = both.ok
+      ? both.data.map((d) => `${d.fold}:${d.width}x${d.height}`).join(', ')
+      : `ERROR ${both.error?.message}`;
     if (/brandemic/.test(url)) row.details.sweep = await deviceSweep(page, send, tabId, slug(name));
     row.details.screenshot = shot.ok
-      ? `${shot.data.width}x${shot.data.height}px`
+      ? `${shot.data[0].width}x${shot.data[0].height}px`
       : `ERROR ${shot.error?.message}`;
     row.details.audit = audit.ok
       ? {

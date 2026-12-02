@@ -33,8 +33,10 @@ function render(size) {
   };
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
-      const u = x / n,
-        v = y / n;
+      // The 128px store icon keeps 16px of transparent padding around a 96px artwork (Chrome Web Store guidance).
+      const pad = size === 128 ? 0.125 : 0;
+      const u = (x / n - pad) / (1 - 2 * pad),
+        v = (y / n - pad) / (1 - 2 * pad);
       let c = null;
       if (inRound(u, v, 0.04, 0.04, 0.96, 0.96, 0.22)) c = [37, 99, 235, 1]; // brand blue
       // two screens with a hinge gap

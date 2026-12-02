@@ -159,3 +159,24 @@ describe('error normalisation', () => {
     expect(normalizeError(e)).toBe(e);
   });
 });
+
+describe('preferences migration to 0.3.0', () => {
+  it('ignores the unchosen autoFitWindow default saved by 0.1/0.2 and honours an explicit 0.3 choice', () => {
+    expect(sanitizePreferences({ version: 1, autoFitWindow: true }).autoFitWindow).toBe(false);
+    expect(sanitizePreferences({ autoFitWindow: true }).autoFitWindow).toBe(false);
+    expect(sanitizePreferences({ version: 2, autoFitWindow: true }).autoFitWindow).toBe(true);
+    expect(DEFAULT_PREFS.autoFitWindow).toBe(false);
+  });
+  it('keeps old favorites/custom settings and defaults the new fields', () => {
+    const p = sanitizePreferences({ version: 1, favorites: ['a'], theme: 'dark', zoom: 0.75 });
+    expect(p).toMatchObject({
+      version: 2,
+      favorites: ['a'],
+      theme: 'dark',
+      zoom: 0.75,
+      onboardingSeen: false,
+    });
+    expect(p.screenshot.resolution).toBe('1x');
+    expect(p.captureMode).toBe('current');
+  });
+});

@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-02T07:53:12.973Z",
+  "ranAt": "2026-12-02T10:59:36.292Z",
   "browser": "Playwright Chromium (chromium-1255, headless, Chrome for Testing build)",
   "device": "Samsung Galaxy Z Fold5, half-folded then folded",
   "results": [
@@ -22,6 +22,8 @@
           "mobileUA": true,
           "iframes": 0
         },
+        "fullPage": "903x2315px",
+        "both": "unfolded:1811x2176, folded:903x2315",
         "screenshot": "903x2315px",
         "audit": {
           "findings": 3,
@@ -57,11 +59,13 @@
           "seg": true,
           "touch": 5,
           "mobileUA": true,
-          "iframes": 0
+          "iframes": 2
         },
+        "fullPage": "903x16383px (truncated at the capture limit)",
+        "both": "unfolded:1811x2176, folded:903x2315",
         "screenshot": "903x2315px",
         "audit": {
-          "findings": 1,
+          "findings": 21,
           "errors": 0,
           "webflowDetected": false
         },
@@ -97,9 +101,11 @@
           "mobileUA": true,
           "iframes": 0
         },
+        "fullPage": "903x2499px",
+        "both": "unfolded:1811x2176, folded:903x2315",
         "screenshot": "903x2315px",
         "audit": {
-          "findings": 11,
+          "findings": 10,
           "errors": 0,
           "webflowDetected": false
         },
@@ -134,6 +140,8 @@
           "mobileUA": true,
           "iframes": 0
         },
+        "fullPage": "903x4250px",
+        "both": "unfolded:1811x2176, folded:903x2315",
         "screenshot": "903x2315px",
         "audit": {
           "findings": 8,
@@ -171,6 +179,8 @@
           "mobileUA": true,
           "iframes": 0
         },
+        "fullPage": "903x16383px (truncated at the capture limit)",
+        "both": "unfolded:1811x2176, folded:903x2315",
         "screenshot": "903x2315px",
         "audit": {
           "findings": 60,
@@ -208,6 +218,8 @@
           "mobileUA": true,
           "iframes": 5
         },
+        "fullPage": "903x16383px (truncated at the capture limit)",
+        "both": "unfolded:1811x2176, folded:903x2315",
         "screenshot": "903x2315px",
         "audit": {
           "findings": 17,
@@ -245,6 +257,8 @@
           "mobileUA": true,
           "iframes": 0
         },
+        "fullPage": "903x16383px (truncated at the capture limit)",
+        "both": "unfolded:1811x2176, folded:903x2315",
         "screenshot": "903x2315px",
         "audit": {
           "findings": 30,
@@ -282,6 +296,8 @@
           "mobileUA": true,
           "iframes": 0
         },
+        "fullPage": "903x16383px (truncated at the capture limit)",
+        "both": "unfolded:1811x2176, folded:903x2315",
         "sweep": [
           {
             "label": "flip8-portrait",
@@ -400,11 +416,11 @@
     },
     {
       "site": "Local test site",
-      "url": "http://127.0.0.1:51457/basic.html",
+      "url": "http://127.0.0.1:53798/basic.html",
       "status": "PASS",
       "details": {
         "httpStatus": 200,
-        "finalUrl": "http://127.0.0.1:51457/basic.html",
+        "finalUrl": "http://127.0.0.1:53798/basic.html",
         "title": "Foldlab fixture",
         "live": {
           "w": 690,
@@ -417,6 +433,8 @@
           "mobileUA": true,
           "iframes": 0
         },
+        "fullPage": "903x2315px",
+        "both": "unfolded:1811x2176, folded:903x2315",
         "screenshot": "903x2315px",
         "audit": {
           "findings": 1,
@@ -437,11 +455,11 @@
     },
     {
       "site": "Local site that forbids framing (X-Frame-Options: DENY + CSP frame-ancestors none)",
-      "url": "http://127.0.0.1:51457/noframe.html",
+      "url": "http://127.0.0.1:53798/noframe.html",
       "status": "PASS",
       "details": {
         "httpStatus": 200,
-        "finalUrl": "http://127.0.0.1:51457/noframe.html",
+        "finalUrl": "http://127.0.0.1:53798/noframe.html",
         "title": "Foldlab fixture",
         "live": {
           "w": 690,
@@ -454,6 +472,8 @@
           "mobileUA": true,
           "iframes": 0
         },
+        "fullPage": "903x2315px",
+        "both": "unfolded:1811x2176, folded:903x2315",
         "screenshot": "903x2315px",
         "audit": {
           "findings": 1,
@@ -474,11 +494,11 @@
     },
     {
       "site": "Local password-protected site (HTTP Basic auth)",
-      "url": "http://127.0.0.1:51457/protected.html",
+      "url": "http://127.0.0.1:53798/protected.html",
       "status": "PASS",
       "details": {
         "httpStatus": 200,
-        "finalUrl": "http://127.0.0.1:51457/protected.html",
+        "finalUrl": "http://127.0.0.1:53798/protected.html",
         "title": "Foldlab protected fixture",
         "live": {
           "w": 690,
@@ -491,6 +511,8 @@
           "mobileUA": true,
           "iframes": 0
         },
+        "fullPage": "903x2315px",
+        "both": "unfolded:1811x2176, folded:903x2315",
         "screenshot": "903x2315px",
         "audit": {
           "findings": 1,
@@ -511,11 +533,11 @@
     },
     {
       "site": "Local Webflow-like fixture",
-      "url": "http://127.0.0.1:51457/webflow.html",
+      "url": "http://127.0.0.1:53798/webflow.html",
       "status": "PASS",
       "details": {
         "httpStatus": 200,
-        "finalUrl": "http://127.0.0.1:51457/webflow.html",
+        "finalUrl": "http://127.0.0.1:53798/webflow.html",
         "title": "Webflow-like fixture",
         "live": {
           "w": 690,
@@ -528,6 +550,8 @@
           "mobileUA": true,
           "iframes": 0
         },
+        "fullPage": "903x8292px",
+        "both": "unfolded:1811x2176, folded:903x2315",
         "screenshot": "903x2315px",
         "audit": {
           "findings": 6,

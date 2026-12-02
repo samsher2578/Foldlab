@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { Request, FitWindowResult } from '@/types/messages';
 import { createHandler, type BrowserPort, type BrowserWindow } from '@/background/handler';
 import { getBuiltInDevice } from '@/devices/profiles';
 import type { PanelGeometry } from '@/emulation/geometry';
@@ -25,6 +26,11 @@ let win: BrowserWindow;
 let updates: unknown[];
 let minWindowWidth = 0;
 let handle: ReturnType<typeof createHandler>;
+
+/** fitWindow that must complete in one pass (the window is already in the normal state). */
+async function fit(req: Extract<Request, { type: 'fitWindow' }>): Promise<FitWindowResult> {
+  return handle(req);
+}
 
 beforeEach(() => {
   cdp = new FakeCdp();
@@ -135,11 +141,11 @@ describe('window fitting (the supported alternative to native centering)', () =>
   const start = () => handle({ type: 'start', tabId: 1, config: defaultConfig(fold5), geometry: geo() });
   it('resizes the window so the area equals the emulated viewport, remembers the original, restores on request', async () => {
     await start();
-    const t = await handle({
+    const t = await fit({
       type: 'fitWindow',
       tabId: 1,
       geometry: geo(),
-      screen: { width: 2560, height: 1400 },
+      screen: { left: 0, top: 0, width: 2560, height: 1400 },
     });
     // area 1280x720 -> wants 690x829: window 1700 + (690-1280) x 780 + (829-720)
     expect(t).toMatchObject({
@@ -151,20 +157,40 @@ describe('window fitting (the supported alternative to native centering)', () =>
       actualHeight: 889,
       blankPx: 0,
     });
-    expect(updates).toEqual([{ width: 1110, height: 889 }]);
+    // centered on the 2560x1400 screen
+    expect(updates).toEqual([{ left: 725, top: 256, width: 1110, height: 889 }]);
+    expect(t).toMatchObject({ left: 725, top: 256 });
     expect(mgr.get(1)!.windowRestore).toEqual({ windowId: 9, left: 10, top: 20, width: 1700, height: 780 });
     await handle({ type: 'restoreWindow', tabId: 1 });
     expect(updates.at(-1)).toEqual({ left: 10, top: 20, width: 1700, height: 780 });
     expect(mgr.get(1)!.windowRestore).toBeUndefined();
   });
+  it('centers the window on the display it is on (including a second monitor with an offset origin)', async () => {
+    await start();
+    const t = await fit({
+      type: 'fitWindow',
+      tabId: 1,
+      geometry: geo(),
+      screen: { left: 1440, top: -200, width: 1920, height: 1080 },
+    });
+    expect(t.width).toBe(1110);
+    expect(t.left).toBe(1440 + Math.round((1920 - 1110) / 2));
+    expect(t.top).toBe(-200 + Math.round((1080 - 889) / 2));
+    expect(updates.at(-1)).toMatchObject({ left: t.left, top: t.top });
+  });
   it('keeps the FIRST original bounds across repeated fits and restores them when the simulation stops', async () => {
     await start();
-    await handle({ type: 'fitWindow', tabId: 1, geometry: geo(), screen: { width: 2560, height: 1400 } });
+    await handle({
+      type: 'fitWindow',
+      tabId: 1,
+      geometry: geo(),
+      screen: { left: 0, top: 0, width: 2560, height: 1400 },
+    });
     await handle({
       type: 'fitWindow',
       tabId: 1,
       geometry: geo({ windowWidth: 1110, windowHeight: 889 }),
-      screen: { width: 2560, height: 1400 },
+      screen: { left: 0, top: 0, width: 2560, height: 1400 },
     });
     expect(mgr.get(1)!.windowRestore!.width).toBe(1700);
     const res = await handle({ type: 'stop', tabId: 1 });
@@ -179,13 +205,23 @@ describe('window fitting (the supported alternative to native centering)', () =>
       geometry: geo({ panelWidth: 1280, windowWidth: 1300 }),
     });
     await expect(
-      handle({ type: 'fitWindow', tabId: 1, geometry: geo(), screen: { width: 2560, height: 1400 } }),
+      handle({
+        type: 'fitWindow',
+        tabId: 1,
+        geometry: geo(),
+        screen: { left: 0, top: 0, width: 2560, height: 1400 },
+      }),
     ).rejects.toMatchObject({ code: 'unsupported' });
     await handle({ type: 'stop', tabId: 1 });
     await start();
     win.state = 'fullscreen';
     await expect(
-      handle({ type: 'fitWindow', tabId: 1, geometry: geo(), screen: { width: 2560, height: 1400 } }),
+      handle({
+        type: 'fitWindow',
+        tabId: 1,
+        geometry: geo(),
+        screen: { left: 0, top: 0, width: 2560, height: 1400 },
+      }),
     ).rejects.toMatchObject({ message: expect.stringContaining('fullscreen') });
     expect(updates).toEqual([]);
   });
@@ -193,25 +229,28 @@ describe('window fitting (the supported alternative to native centering)', () =>
     minWindowWidth = 900; // simulated Chrome minimum
     const flip5 = getBuiltInDevice('samsung-galaxy-z-flip5')!;
     await handle({ type: 'start', tabId: 1, config: defaultConfig(flip5), geometry: geo() });
-    const t = await handle({
+    const t = await fit({
       type: 'fitWindow',
       tabId: 1,
       geometry: geo(),
-      screen: { width: 2560, height: 800 },
+      screen: { left: 0, top: 0, width: 2560, height: 800 },
     });
     expect(t.actualWidth).toBe(900);
     expect(t.width).toBeLessThan(900);
     // blank = area width at the achieved window size minus the scaled page width
     expect(t.blankPx).toBe(900 - (1700 - 1280) - Math.ceil(411 * t.scale));
     expect(t.blankPx).toBeGreaterThan(100);
+    // re-centered with the width Chrome actually gave (900), not the requested one
+    expect(t.left).toBe(Math.round((2560 - 900) / 2));
+    expect(updates.at(-1)).toMatchObject({ left: Math.round((2560 - 900) / 2) });
   });
   it('clamps to the screen when the device is larger than the screen', async () => {
     await start();
-    const t = await handle({
+    const t = await fit({
       type: 'fitWindow',
       tabId: 1,
       geometry: geo(),
-      screen: { width: 1000, height: 700 },
+      screen: { left: 0, top: 0, width: 1000, height: 700 },
     });
     expect(t.clamped).toBe(true);
     expect(t.scale).toBeLessThan(1);

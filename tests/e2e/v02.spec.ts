@@ -79,7 +79,9 @@ test.describe('compact device picker', () => {
     const tri = BUILT_IN_DEVICES.filter((d) => d.category === 'tri-fold').length;
     await expect(panel.getByTestId('device-count')).toHaveText(`${tri} of ${BUILT_IN_DEVICES.length}`);
     await panel.getByTestId('filter-dual-screen').click();
-    await expect(panel.getByTestId('device-count')).toHaveText(`2 of ${BUILT_IN_DEVICES.length}`);
+    await expect(panel.getByTestId('device-count')).toHaveText(
+      `${BUILT_IN_DEVICES.filter((d) => d.category === 'dual-screen').length} of ${BUILT_IN_DEVICES.length}`,
+    );
     await panel.getByTestId('filter-all').click();
 
     // newest first inside the Samsung Fold family
@@ -127,6 +129,34 @@ test.describe('compact device picker', () => {
   });
 });
 
+test.describe('Flip8 and iPhone Duo', () => {
+  test('Galaxy Z Flip8 and iPhone Duo can be picked and simulated; the iPhone gets a Safari-style user agent', async ({
+    h,
+  }) => {
+    const { page, tabId } = await h.openSite(`${h.server.origin}/basic.html`);
+    const panel = await h.openPanel(tabId);
+    await pickDevice(panel, 'flip 8', 'samsung-galaxy-z-flip8');
+    await expect(panel.getByTestId('device-trigger')).toContainText('Galaxy Z Flip8');
+    await pickDevice(panel, 'iphone', 'apple-iphone-duo');
+    await expect(panel.getByTestId('device-trigger')).toContainText('iPhone Duo');
+    await panel.getByTestId('start').click();
+    await expect(panel.getByTestId('status')).toContainText('Simulating');
+    await page.bringToFront();
+    expect(await page.evaluate(() => navigator.userAgent)).toMatch(/iPhone; CPU iPhone OS .* Safari\/604\.1/);
+    // unfolded: landscape-shaped 890x626 CSS (1878x2670 physical @3x ... derived), 2 segments when half-folded
+    expect(await view(page)).toMatchObject({ cw: 890, dpr: 3 });
+    await panel.getByRole('radio', { name: 'Half-folded' }).click();
+    await expect.poll(async () => (await view(page)).cw).toBe(890);
+    expect(await page.evaluate(() => matchMedia('(horizontal-viewport-segments: 2)').matches)).toBe(true);
+    // folding switches to the portrait cover (466x678), not a rotated one
+    await panel.getByRole('radio', { name: 'Folded', exact: true }).click();
+    await expect.poll(async () => (await view(page)).cw).toBe(466);
+    expect((await view(page)).h).toBe(678);
+    await panel.getByTestId('stop').click();
+    await expect(panel.getByTestId('status')).toContainText('Idle');
+  });
+});
+
 test.describe('viewing modes (visual zoom only)', () => {
   test('Fit / 100% / 75% / 50% / custom never change the simulated CSS viewport or DPR', async ({ h }) => {
     const { page, panel } = await started(h);
@@ -159,27 +189,28 @@ test.describe('viewing modes (visual zoom only)', () => {
   }) => {
     const { panel } = await started(h);
     await openSection(panel, 'Screenshots');
+    await panel.getByTestId('shot-resolution').selectOption('native');
     const dims = async () => {
-      const t = await panel.getByTestId('shot-item').first().innerText();
-      const m = /(\d+)×(\d+)px/.exec(t)!;
+      const t = await panel.getByTestId('shot-dims').first().innerText();
+      const m = /(\d+)×(\d+) px/.exec(t)!;
       return [Number(m[1]), Number(m[2])];
     };
     for (const z of ['1', '0.5']) {
       await panel.locator(`[data-testid="zoom-seg"] [data-value="${z}"]`).click();
-      await panel.getByTestId('shot-current').click();
+      await panel.getByTestId('shot-capture').click();
       await expect(panel.getByTestId('shot-item').first()).toBeVisible();
       const [w, hgt] = await dims();
       expect(Math.abs(w - 1811)).toBeLessThanOrEqual(2);
       expect(Math.abs(hgt - 2176)).toBeLessThanOrEqual(2);
     }
     await panel.getByTestId('rotate').click(); // landscape: 829x690 CSS
-    await panel.getByTestId('shot-current').click();
+    await panel.getByTestId('shot-capture').click();
     await expect.poll(async () => (await dims())[0]).toBeGreaterThan(2100);
     const [w2, h2] = await dims();
     expect(Math.abs(w2 - 2176)).toBeLessThanOrEqual(2);
     expect(Math.abs(h2 - 1811)).toBeLessThanOrEqual(2);
     await panel.getByRole('radio', { name: 'Half-folded' }).click();
-    await panel.getByTestId('shot-current').click();
+    await panel.getByTestId('shot-capture').click();
     await expect(panel.getByTestId('shot-item')).toHaveCount(4);
     await expect(panel.getByTestId('error-banner')).toHaveCount(0);
   });

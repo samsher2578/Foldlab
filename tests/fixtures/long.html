@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Foldlab long page</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px system-ui,
+          sans-serif;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        height: 48px;
+        background: #123;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        z-index: 5;
+      }
+      .hero {
+        height: 100vh;
+        background: linear-gradient(#cde, #89b);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+      }
+      section {
+        height: 900px;
+        border-bottom: 4px solid #333;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        background: #eee;
+      }
+      section.lazy {
+        background: #f99;
+      }
+      section.lazy.loaded {
+        background: #9f9;
+      }
+    </style>
+  </head>
+  <body>
+    <header>Sticky header</header>
+    <div class="hero" id="hero">Hero 100vh</div>
+    <section id="s1">Section 1</section>
+    <section class="lazy" id="s2">Lazy 2 (turns green when scrolled into view)</section>
+    <section class="lazy" id="s3">Lazy 3</section>
+    <section class="lazy" id="s4">Lazy 4</section>
+    <section id="end">The end</section>
+    <script>
+      const io = new IntersectionObserver((es) =>
+        es.forEach((e) => {
+          if (e.isIntersecting) e.target.classList.add('loaded');
+        }),
+      );
+      document.querySelectorAll('.lazy').forEach((n) => io.observe(n));
+    </script>
+  </body>
+</html>

@@ -4,7 +4,7 @@
 
 ## Symptom (0.1.0)
 
-After **Start**, the emulated page sat against the left edge of the tab with a large empty area to its right (see `docs/screenshots/before-after/before-0.1.0-*.jpg`).
+After **Start**, the emulated page sat against the left edge of the tab with a large empty area to its right.
 
 ## Root cause
 
@@ -25,7 +25,7 @@ Chrome DevTools itself centers the emulated device because its frontend is privi
 | + `positionX: 300`                                                     | Rejected (`View position should be on the screen`)                                                                                          |
 | + `viewport {x:-300,…}`                                                | Page content stays at the left; no shift                                                                                                    |
 | + `scale: 0.8`                                                         | Content scaled, still top-left; area to the right is the **page's own canvas background** (white on white pages), not Chrome's neutral fill |
-| Scripts: `tests/visual/centering.mjs`, `tests/visual/before-after.mjs` | Screenshots in `docs/screenshots/`                                                                                                          |
+| Scripts: `tests/visual/centering.mjs`, `tests/visual/before-after.mjs` | Real-Chrome scripts; their OS screenshots were removed from the repository in 0.3.0 because they captured the desktop.                      |
 
 The neutral background cannot be chosen: it is Chrome's fill when the view is smaller than the area, or the page's own background when scale < 1. Foldlab does **not** inject margins/transforms/styles into the page to fake it.
 
@@ -33,7 +33,7 @@ The neutral background cannot be chosen: it is Chrome's fill when the view is sm
 
 1. **Accurate Fit scale.** Fit scales the emulated viewport to the _real_ available area so nothing is clipped. The area is measured **without ever looking at the emulated page**: the side panel (never emulated) reports its own size and the window size; the real tab area is `windowWidth − panelWidth − kW` × `panelHeight + kH`, with `kW/kH` calibrated once, while the tab is un-emulated and after Chrome's debugging bar has settled (the bar shrinks the tab by ~48 px but not the side panel). Window/side-panel resizes re-fit (debounced, only a metrics override is re-sent, jitter < 2 px ignored). Selecting **Fit** again re-measures explicitly (e.g. after dismissing the bar).
 2. **Viewing modes** Fit / 100% / 75% / 50% / custom 25–150%: visual `scale` only; CSS viewport, DPR and screenshots are unchanged.
-3. **Fit window to device** (opt-in button): resizes the browser window so the tab area equals the scaled viewport (original bounds restored on Stop or via the restore button). Wide/landscape devices end up exactly filling the area. It is clamped to the screen and reports honestly when Chrome refuses: with the side panel docked Chrome enforces a **minimum window width** (≈790 px in the tested build, i.e. ≈406 px of page area), so a very narrow device (e.g. Flip portrait ≈257 px wide at Fit) keeps some blank space, and the panel tells you how many pixels.
+3. **Auto-fit window / Fit window to device** (on by default in this release, with an Auto toggle; also a manual button). The window is resized to the page and **centered on the screen it is on** (secondary displays included; re-centered with the size Chrome actually gave if it clamps): resizes the browser window so the tab area equals the scaled viewport (original bounds restored on Stop or via the restore button). Wide/landscape devices end up exactly filling the area. It is clamped to the screen and reports honestly when Chrome refuses: with the side panel docked Chrome enforces a **minimum window width** (≈790 px in the tested build, i.e. ≈406 px of page area), so a very narrow device (e.g. Flip portrait ≈257 px wide at Fit) keeps some blank space, and the panel tells you how many pixels.
 
 ## Visual verification (real Chrome for Testing 159, docked side panel, 2026-12-02)
 

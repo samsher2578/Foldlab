@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { BUILT_IN_DEVICES } from '../../src/devices/profiles';
 import { browserCdp } from './cdp-browser';
 import { expect, openSection, pickDevice, test, type Harness } from './fixtures';
 
@@ -39,25 +40,27 @@ test.describe('screenshots', () => {
       'samsung-galaxy-z-fold5',
     );
     await openSection(panel, 'Screenshots');
-    await panel.getByTestId('shot-current').click();
+    await panel.getByTestId('shot-resolution').selectOption('native');
+    await panel.getByTestId('shot-capture').click();
     await expect(panel.getByTestId('shot-item')).toHaveCount(1);
-    const first = await panel.getByTestId('shot-item').first().innerText();
-    const m = /(\d+)×(\d+)px/.exec(first);
+    const first = await panel.getByTestId('shot-dims').first().innerText();
+    const m = /(\d+)×(\d+) px/.exec(first);
     expect(m).not.toBeNull();
     expect(Math.abs(Number(m![1]) - 1811)).toBeLessThanOrEqual(2); // 690 CSS px * 2.625
     expect(Math.abs(Number(m![2]) - 2176)).toBeLessThanOrEqual(2); // 829 * 2.625
 
-    await panel.getByTestId('shot-folded').click();
+    await panel.getByTestId('shot-mode').selectOption('folded');
+    await panel.getByTestId('shot-capture').click();
     await expect(panel.getByTestId('shot-item')).toHaveCount(2);
-    const folded = await panel.getByTestId('shot-item').first().innerText();
-    const fm = /(\d+)×(\d+)px/.exec(folded)!;
+    const folded = await panel.getByTestId('shot-dims').first().innerText();
+    const fm = /(\d+)×(\d+) px/.exec(folded)!;
     expect(Math.abs(Number(fm[1]) - 903)).toBeLessThanOrEqual(2); // 344 * 2.625
     // the temporary folded switch was reverted
     expect((await dims(page)).w).toBe(690);
 
-    await panel.getByTitle('Use as Before').first().click();
-    await panel.getByTitle('Use as After').nth(1).click();
-    await expect(panel.getByTestId('shot-compare')).toBeVisible();
+    await panel.getByRole('button', { name: 'Set as baseline' }).first().click();
+    await panel.getByRole('button', { name: 'Set as comparison' }).nth(1).click();
+    await expect(panel.getByTestId('compare-panel')).toBeVisible();
     await expect(panel.getByTestId('error-banner')).toHaveCount(0);
     await panel.getByTestId('stop').click();
   });
@@ -92,11 +95,12 @@ test.describe('downloads', () => {
     expect(json.result.issues.length).toBeGreaterThan(3);
 
     await openSection(panel, 'Screenshots');
-    await panel.getByTestId('shot-current').click();
+    await panel.getByTestId('shot-resolution').selectOption('native');
+    await panel.getByTestId('shot-capture').click();
     await expect(panel.getByTestId('shot-item')).toHaveCount(1);
     const [pngDl] = await Promise.all([
       panel.waitForEvent('download'),
-      panel.getByLabel('Download screenshot').click(),
+      panel.getByTestId('shot-download').click(),
     ]);
     expect(pngDl.suggestedFilename()).toMatch(/^foldlab-microsoft-surface-duo-unfolded-landscape-.*\.png$/);
     const png = (await import('node:fs')).readFileSync(await pngDl.path());
@@ -235,7 +239,7 @@ test.describe('preferences, errors, lifecycle', () => {
     await expect(panel.getByLabel('Remove Galaxy Z Flip5 from favorites').first()).toBeVisible();
     await expect(panel.getByTestId('recent-devices')).toContainText('Galaxy Z Flip5');
     await panel.getByTestId('filter-favorites').click();
-    await expect(panel.getByTestId('device-count')).toHaveText('1 of 79');
+    await expect(panel.getByTestId('device-count')).toHaveText(`1 of ${BUILT_IN_DEVICES.length + 1}`);
     await panel.getByTestId('device-trigger').click(); // close
     // invalid custom device is rejected with a helpful message
     await openSection(panel, 'Advanced emulation');

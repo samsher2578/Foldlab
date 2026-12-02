@@ -1,7 +1,7 @@
 import { LIMITS, validateDeviceProfile } from '@/devices/validate';
 import type { DeviceProfile } from '@/devices/types';
 import type { SimulationConfig } from '@/emulation/types';
-import type { ConfigPatch, Request } from '@/types/messages';
+import type { ConfigPatch, Request, ScreenshotMode } from '@/types/messages';
 import { isGeometry } from '@/emulation/geometry';
 import { ZOOM_MAX, ZOOM_MIN } from '@/emulation/types';
 
@@ -139,9 +139,14 @@ export function parseRequest(msg: unknown): Request | null {
     case 'restoreWindow':
       return isTabId(msg.tabId) ? { type: 'restoreWindow', tabId: msg.tabId } : null;
     case 'fitWindow': {
-      const sc = msg.screen as { width?: unknown; height?: unknown } | undefined;
+      const sc = msg.screen as
+        { left?: unknown; top?: unknown; width?: unknown; height?: unknown } | undefined;
       const okScreen =
         !!sc &&
+        Number.isInteger(sc.left) &&
+        Number.isInteger(sc.top) &&
+        Math.abs(sc.left as number) <= 100000 &&
+        Math.abs(sc.top as number) <= 100000 &&
         Number.isInteger(sc.width) &&
         Number.isInteger(sc.height) &&
         (sc.width as number) >= 300 &&
@@ -153,7 +158,12 @@ export function parseRequest(msg: unknown): Request | null {
         type: 'fitWindow',
         tabId: msg.tabId,
         geometry: msg.geometry,
-        screen: { width: sc!.width as number, height: sc!.height as number },
+        screen: {
+          left: sc!.left as number,
+          top: sc!.top as number,
+          width: sc!.width as number,
+          height: sc!.height as number,
+        },
       };
     }
     case 'update': {
@@ -171,8 +181,9 @@ export function parseRequest(msg: unknown): Request | null {
         ? { type: 'navigate', tabId: msg.tabId, url: msg.url }
         : null;
     case 'screenshot':
-      return isTabId(msg.tabId) && ['current', 'folded', 'unfolded'].includes(msg.mode as string)
-        ? { type: 'screenshot', tabId: msg.tabId, mode: msg.mode as 'current' | 'folded' | 'unfolded' }
+      return isTabId(msg.tabId) &&
+        ['current', 'folded', 'unfolded', 'full-page', 'both'].includes(msg.mode as string)
+        ? { type: 'screenshot', tabId: msg.tabId, mode: msg.mode as ScreenshotMode }
         : null;
     case 'audit':
     case 'auditCompare': {

@@ -15,7 +15,7 @@ Profiles live in `src/devices/data.ts` (compact rows) → `profiles.ts` (builder
 | Status              | Meaning                                                                               | Count                                  |
 | ------------------- | ------------------------------------------------------------------------------------- | -------------------------------------- |
 | `verified`          | Physical resolution/diagonal AND CSS viewport/DPR both come from named, dated sources | 3 (Galaxy Z Fold5, Fold6, Surface Duo) |
-| `physical-verified` | Physical resolution/diagonal matched a fetched page; **CSS viewport/DPR are derived** | 32                                     |
+| `physical-verified` | Physical resolution/diagonal matched a fetched page; **CSS viewport/DPR are derived** | 33 (incl. Apple iPhone Duo)            |
 | `css-verified`      | CSS viewport/DPR from a named source (Chrome DevTools preset); physical not confirmed | 1 (Pixel 9 Pro Fold)                   |
 | `estimated`         | Recalled, single third-party source, or snippet-only                                  | 42                                     |
 | `unverified`        | User-defined custom devices                                                           | n/a                                    |

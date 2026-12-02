@@ -13,11 +13,13 @@ import { IconCheck, IconChevron, IconSearch, IconStar, IconTrash } from './icons
 const FILTERS: { id: CategoryFilter; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'favorites', label: '★ Favorites' },
+  { id: 'released', label: 'Released' },
+  { id: 'custom', label: CATEGORY_LABEL.custom },
+  { id: 'conceptual', label: 'Conceptual' },
   { id: 'book-foldable', label: CATEGORY_LABEL['book-foldable'] },
   { id: 'flip-foldable', label: CATEGORY_LABEL['flip-foldable'] },
   { id: 'dual-screen', label: CATEGORY_LABEL['dual-screen'] },
   { id: 'tri-fold', label: CATEGORY_LABEL['tri-fold'] },
-  { id: 'custom', label: CATEGORY_LABEL.custom },
 ];
 
 const VERIFY_LABEL: Record<string, string> = {
@@ -115,7 +117,8 @@ export function DevicePicker({
         </span>
         <span className="pick-meta">
           {CATEGORY_LABEL[d.custom ? 'custom' : d.category]} · {d.main.css.width}×{d.main.css.height} ·{' '}
-          {d.releaseYear ?? '—'} · {VERIFY_LABEL[d.verification] ?? d.verification}
+          {d.availability === 'conceptual' ? 'concept' : (d.releaseYear ?? '—')} ·{' '}
+          {VERIFY_LABEL[d.verification] ?? d.verification}
           {d.emulation === 'partial' ? ' · partial' : ''}
         </span>
       </button>

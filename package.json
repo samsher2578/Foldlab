@@ -1,6 +1,6 @@
 {
   "name": "foldlab",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Foldlab - test websites on foldable and dual-screen devices in real Chrome tabs via CDP.",

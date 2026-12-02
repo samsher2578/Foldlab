@@ -5,14 +5,22 @@ export function Section({
   children,
   defaultOpen = true,
   id,
+  onToggle,
 }: {
   title: string;
   children: ReactNode;
   defaultOpen?: boolean;
   id?: string;
+  /** Called when the user opens/closes the section. */
+  onToggle?: (open: boolean) => void;
 }) {
   return (
-    <details className="section" open={defaultOpen} {...(id ? { 'data-testid': id } : {})}>
+    <details
+      className="section"
+      open={defaultOpen}
+      onToggle={(e) => onToggle?.(e.currentTarget.open)}
+      {...(id ? { 'data-testid': id } : {})}
+    >
       <summary>{title}</summary>
       <div className="section-body">{children}</div>
     </details>

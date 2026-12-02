@@ -66,10 +66,13 @@ describe('request handler', () => {
   it('folded screenshot temporarily switches state and always restores the original configuration', async () => {
     await handle({ type: 'start', tabId: 1, config: { ...cfg(), fold: 'half-folded' } });
     cdp.sent = [];
-    const shot = await handle({ type: 'screenshot', tabId: 1, mode: 'folded' });
+    const shots = await handle({ type: 'screenshot', tabId: 1, mode: 'folded' });
+    expect(shots).toHaveLength(1);
+    const shot = shots[0]!;
     expect(shot.fold).toBe('folded');
-    expect(shot.label).toContain('(simulated)');
-    expect(shot.dataUrl.startsWith('data:image/png;base64,')).toBe(true);
+    expect(shot.fullPage).toBe(false);
+    expect(typeof shot.png).toBe('string');
+    expect(shot.png.startsWith('data:')).toBe(false); // raw base64, no data-URL prefix
     const metrics = cdp.sent
       .filter((s) => s.method === 'Emulation.setDeviceMetricsOverride')
       .map((s) => s.params?.width);

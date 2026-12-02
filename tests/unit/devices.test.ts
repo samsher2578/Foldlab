@@ -1,3 +1,4 @@
+import { matchesFilter } from '@/devices/search';
 import { describe, expect, it } from 'vitest';
 import { BUILT_IN_DEVICES, DEFAULT_DEVICE_ID, getBuiltInDevice } from '@/devices/profiles';
 import { buildCustomProfile, validateDeviceProfile } from '@/devices/validate';
@@ -151,5 +152,30 @@ describe('device validation', () => {
     );
     expect(bad.profile).toBeUndefined();
     expect(bad.issues.length).toBeGreaterThan(0);
+  });
+});
+
+describe('availability and release evidence', () => {
+  it('real products are released; concept profiles are clearly conceptual and not tied to a manufacturer', () => {
+    const concepts = BUILT_IN_DEVICES.filter((d) => d.availability === 'conceptual');
+    expect(concepts.length).toBeGreaterThanOrEqual(3);
+    for (const c of concepts) {
+      expect(c.manufacturer).toBe('Generic');
+      expect(c.verification).toBe('estimated');
+      expect(c.notes).toMatch(/Not a real product/);
+    }
+    for (const d of BUILT_IN_DEVICES.filter((x) => x.availability !== 'conceptual'))
+      expect(d.availability).toBe('released');
+  });
+  it('unconfirmed releases are labelled as third-party reports, never as manufacturer-confirmed', () => {
+    for (const id of ['google-pixel-11-pro-fold', 'huawei-mate-xt2', 'honor-magic-v6', 'xiaomi-mix-flip-2'])
+      expect(getBuiltInDevice(id)?.releaseEvidence, id).toBe('third-party');
+    expect(getBuiltInDevice('apple-iphone-duo')?.releaseEvidence).toBe('manufacturer');
+  });
+  it('filters separate released and conceptual devices from custom ones', () => {
+    const rel = BUILT_IN_DEVICES.filter((d) => matchesFilter(d, 'released', []));
+    const con = BUILT_IN_DEVICES.filter((d) => matchesFilter(d, 'conceptual', []));
+    expect(rel.length + con.length).toBe(BUILT_IN_DEVICES.length);
+    expect(con.every((d) => d.availability === 'conceptual')).toBe(true);
   });
 });

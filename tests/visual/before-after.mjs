@@ -88,7 +88,9 @@ const shot = (name) => execSync(`screencapture -x "${outDir}/${label}-${name}.pn
 for (const [name, q, id] of [
   ['flip5', 'flip5', 'samsung-galaxy-z-flip5'],
   ['fold5', 'fold5', 'samsung-galaxy-z-fold5'],
-  ['duo', 'duo', 'microsoft-surface-duo'],
+  ['duo', 'surface duo', 'microsoft-surface-duo'],
+  ['flip8', 'flip8', 'samsung-galaxy-z-flip8'],
+  ['iphone-duo', 'iphone', 'apple-iphone-duo'],
 ]) {
   const running = (await panel(`document.querySelector('[data-testid=status]').textContent`)).includes(
     'Simulating',
@@ -102,11 +104,8 @@ for (const [name, q, id] of [
   await wait(2200);
   shot(`${name}-start`);
   if (isNew) {
-    await click('fit-window');
-    await wait(1800);
-    shot(`${name}-fit-window`);
-    await click('restore-window');
-    await wait(1200);
+    await wait(1800); // auto-fit + center runs ~350ms after start
+    shot(`${name}-auto-fit`);
   }
 }
 await click('stop');

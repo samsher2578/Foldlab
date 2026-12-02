@@ -1,6 +1,6 @@
 # License audit
 
-0.2.0: **no dependencies were added, removed or upgraded** (only the extension version changed). Generated from `node_modules` on 2026-12-02 (183 installed packages, direct + transitive).
+0.3.0: **no dependencies were added, removed or upgraded** (the ZIP writer, image-size reader and comparison code are first-party). `public/THIRD_PARTY_NOTICES.txt` (React, React DOM and Scheduler MIT notices) is now shipped in the extension. Generated from `node_modules` on 2026-12-02 (183 installed packages, direct + transitive).
 
 ## Shipped in the extension (`dist/`)
 
@@ -11,7 +11,7 @@ Only **react** and **react-dom** (MIT) are bundled into the side panel. Everythi
 | react     | 19.3.1  | MIT     | yes     |
 | react-dom | 19.3.1  | MIT     | yes     |
 
-MIT requires the copyright notice and license text to accompany copies of the software. Vite does not emit a third-party license file by default; **before Chrome Web Store submission, add a `THIRD_PARTY_NOTICES.txt` containing the React and React DOM MIT notices to `public/`** (tracked in `docs/STORE_CHECKLIST.md`).
+MIT requires the copyright notice and license text to accompany copies of the software. Vite does not emit a third-party license file by default; `public/THIRD_PARTY_NOTICES.txt` (added in 0.3.0) carries the React, React DOM and Scheduler notices and is copied into `dist/`. Scheduler 0.28.0 (MIT) is a transitive dependency of react-dom and is also bundled.
 
 ## Development / test dependencies (not shipped)
 

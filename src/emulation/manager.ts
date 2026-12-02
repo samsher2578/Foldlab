@@ -4,11 +4,23 @@ import { validateDeviceProfile } from '@/devices/validate';
 import type { ConfigPatch } from '@/types/messages';
 import { describeRestriction, isRestrictedUrl } from '@/utils/url';
 import { cleanupPage } from '@/audit/runner';
+import { getScroll, setScroll } from '@/screenshots/capture';
 import { EmulationEngine } from './engine';
 import { FoldlabError, normalizeError } from './errors';
 import { availableArea, isGeometry, sameArea, type PanelGeometry } from './geometry';
 import type { CdpTransport } from './transport';
 import type { SessionRecord, SimulationConfig } from './types';
+
+/** Apply a ConfigPatch (null clears custom viewport/DPR) onto a config, returning a new config. */
+export function mergeConfig(base: SimulationConfig, patch: ConfigPatch): SimulationConfig {
+  const { customViewport, customDpr, ...rest } = patch;
+  const next: SimulationConfig = { ...base, ...rest };
+  if (customViewport === null) delete next.customViewport;
+  else if (customViewport) next.customViewport = customViewport;
+  if (customDpr === null) delete next.customDpr;
+  else if (customDpr !== undefined) next.customDpr = customDpr;
+  return next;
+}
 
 export interface TabInfo {
   id: number;
@@ -185,12 +197,7 @@ export class SessionManager {
     const current = this.sessions.get(tabId);
     if (!current) throw new FoldlabError('no-session', 'Simulation is not running for this tab.');
     const base = this.desired.get(tabId)?.config ?? current.config;
-    const { customViewport, customDpr, ...rest } = patch;
-    const next: SimulationConfig = { ...base, ...rest };
-    if (customViewport === null) delete next.customViewport;
-    else if (customViewport) next.customViewport = customViewport;
-    if (customDpr === null) delete next.customDpr;
-    else if (customDpr !== undefined) next.customDpr = customDpr;
+    const next = mergeConfig(base, patch);
 
     const profileForNext = this.resolveProfile(
       next.profileId,
@@ -245,24 +252,32 @@ export class SessionManager {
   }
 
   /**
-   * Temporarily apply `patch`, run `fn`, then always restore the previous config. Holds the per-tab lock so
-   * nothing else touches the tab in between (used for folded/unfolded screenshots and state comparison).
+   * Temporarily apply each patch in turn, run `fn` after the layout has settled, and ALWAYS restore the original
+   * configuration and scroll position afterwards (also when `fn` or an apply step fails). Holds the per-tab lock so
+   * nothing else touches the tab in between (alternate-state screenshots, state comparison).
    */
-  withTemporaryConfig<T>(
+  withTemporaryStates<T>(
     tabId: number,
-    patch: Partial<SimulationConfig>,
-    fn: (rec: SessionRecord) => Promise<T>,
-  ): Promise<T> {
+    patches: ConfigPatch[],
+    fn: (rec: SessionRecord, index: number) => Promise<T>,
+  ): Promise<T[]> {
     return this.withTab(tabId, async (rec) => {
       const original = structuredClone(rec.config);
       const profile = this.profileOf(rec);
+      const scroll = await getScroll(this.engine, tabId).catch(() => undefined);
+      const out: T[] = [];
       try {
-        await this.engine.apply(rec, profile, { ...original, ...patch });
-        await this.engine.settle(tabId);
-        return await fn(rec);
+        for (let i = 0; i < patches.length; i++) {
+          await this.engine.apply(rec, profile, mergeConfig(original, patches[i] as ConfigPatch));
+          await this.engine.settle(tabId);
+          if (scroll) await setScroll(this.engine, tabId, scroll).catch(() => undefined);
+          out.push(await fn(rec, i));
+        }
+        return out;
       } finally {
         try {
           await this.engine.apply(rec, profile, original);
+          if (scroll) await setScroll(this.engine, tabId, scroll).catch(() => undefined);
         } catch (e) {
           rec.status = 'error';
           rec.lastError = `Could not restore the previous layout: ${normalizeError(e).message}`;
@@ -270,6 +285,16 @@ export class SessionManager {
         await this.persist();
       }
     });
+  }
+
+  /** Single temporary patch (used by the folded/unfolded audit comparison). */
+  async withTemporaryConfig<T>(
+    tabId: number,
+    patch: ConfigPatch,
+    fn: (rec: SessionRecord) => Promise<T>,
+  ): Promise<T> {
+    const [r] = await this.withTemporaryStates(tabId, [patch], (rec) => fn(rec));
+    return r as T;
   }
 
   /** A document load started under the current UA override: its requests carried the emulated UA class. */

@@ -25,15 +25,43 @@ export interface DeviceRow {
   css?: [string, string];
   cssv?: [[number, number], [number, number]];
   kind?: 'dual';
+  /** iOS device: Safari-style user agent (version in `a`, e.g. '27_0'). */
+  ios?: boolean;
   gap?: number;
   post?: FoldState[];
   hc?: number;
   partial?: string;
   note?: string;
   al?: string[];
+  /** How the release was confirmed (absent = not individually recorded). */
+  rel?: 'manufacturer' | 'third-party';
+  /** Generic, experimental profile that is not a real product. */
+  concept?: true;
 }
 
 export const DEVICE_ROWS: DeviceRow[] = [
+  {
+    id: 'apple-iphone-duo',
+    rel: 'manufacturer',
+    b: 'Apple',
+    f: 'Apple iPhone Duo',
+    m: 'iPhone Duo',
+    y: 2026,
+    on: '2026-10',
+    cat: 'book-foldable',
+    // Apple tech specs: inner 7.6" 1878x2670 @430ppi, outer 5.4" 1398x2034 @460ppi. The unfolded inner display is
+    // wider than tall (landscape-shaped, vertical hinge): stored 2670x1878.
+    cv: [1398, 2034, 3, 5.4],
+    mn: [2670, 1878, 3, 7.6],
+    a: '27_0',
+    t: 'iPhone Duo',
+    ios: true,
+    src: ['Apple iPhone Duo tech specs', 'https://www.apple.com/iphone-duo/specs/'],
+    st: 'physical-verified',
+    ph: ['Apple iPhone Duo tech specs', 'https://www.apple.com/iphone-duo/specs/'],
+    al: ['iphone', 'iphone fold', 'apple', 'ios', 'duo'],
+    note: 'First foldable iPhone (announced 9 Sep 2026, on sale 23 Oct 2026 per MacRumors; Apple pages state the display specs). Physical resolution/diagonal are from Apple; the CSS viewport is DERIVED with an assumed 3x scale (Apple states no CSS size) and the iOS version in the user agent is approximate. Foldlab renders with Chrome (Blink), not Safari/WebKit, so WebKit-specific behaviour is not reproduced.',
+  },
   {
     id: 'samsung-galaxy-fold',
     b: 'Samsung',
@@ -444,6 +472,7 @@ export const DEVICE_ROWS: DeviceRow[] = [
   },
   {
     id: 'google-pixel-11-pro-fold',
+    rel: 'third-party',
     b: 'Google',
     f: 'Google Pixel Fold',
     m: 'Pixel 11 Pro Fold',
@@ -808,6 +837,7 @@ export const DEVICE_ROWS: DeviceRow[] = [
   },
   {
     id: 'motorola-razr-70',
+    rel: 'third-party',
     b: 'Motorola',
     f: 'Motorola Razr',
     m: 'Razr 70',
@@ -825,6 +855,7 @@ export const DEVICE_ROWS: DeviceRow[] = [
   },
   {
     id: 'motorola-razr-70-plus',
+    rel: 'third-party',
     b: 'Motorola',
     f: 'Motorola Razr',
     m: 'Razr 70 Plus',
@@ -842,6 +873,7 @@ export const DEVICE_ROWS: DeviceRow[] = [
   },
   {
     id: 'motorola-razr-70-ultra',
+    rel: 'third-party',
     b: 'Motorola',
     f: 'Motorola Razr',
     m: 'Razr Ultra (2026) / Razr 70 Ultra',
@@ -955,6 +987,7 @@ export const DEVICE_ROWS: DeviceRow[] = [
   },
   {
     id: 'xiaomi-mix-flip-2',
+    rel: 'third-party',
     b: 'Xiaomi',
     f: 'Xiaomi MIX Flip',
     m: 'MIX Flip 2',
@@ -1052,6 +1085,7 @@ export const DEVICE_ROWS: DeviceRow[] = [
   },
   {
     id: 'honor-magic-v6',
+    rel: 'third-party',
     b: 'HONOR',
     f: 'Honor Magic V',
     m: 'Magic V6',
@@ -1357,6 +1391,7 @@ export const DEVICE_ROWS: DeviceRow[] = [
   },
   {
     id: 'huawei-mate-xts',
+    rel: 'third-party',
     b: 'Huawei',
     f: 'Huawei Mate XT',
     m: 'Mate XTs',
@@ -1377,6 +1412,7 @@ export const DEVICE_ROWS: DeviceRow[] = [
   },
   {
     id: 'huawei-mate-xt2',
+    rel: 'third-party',
     b: 'Huawei',
     f: 'Huawei Mate XT',
     m: 'Mate XT 2 Ultimate Design',
@@ -1394,5 +1430,68 @@ export const DEVICE_ROWS: DeviceRow[] = [
       'Chrome emulates at most one display feature, so the second fold is not represented; no two-panel state.',
     note: 'Outer 2442x1140 and unfolded 10.2" 3184x2232 from Notebookcheck.',
     al: ['xt2', 'mate xt 2'],
+  },
+  {
+    id: 'concept-book-foldable',
+    concept: true,
+    b: 'Generic',
+    f: 'Conceptual',
+    m: 'Concept book-style foldable',
+    y: 2026,
+    cat: 'book-foldable',
+    cv: [1080, 2400, 3.0],
+    mn: [1920, 2400, 3.0],
+    a: '15',
+    t: 'Foldlab Concept Book',
+    src: [
+      'Chrome DevTools Protocol: Emulation',
+      'https://chromedevtools.github.io/devtools-protocol/tot/Emulation/',
+    ],
+    st: 'estimated',
+    al: ['concept', 'generic', 'experimental', 'book'],
+    note: 'Not a real product. Round-number values chosen to exercise common book-foldable layouts (cover 360x800, main 640x800 CSS px).',
+  },
+  {
+    id: 'concept-flip-foldable',
+    concept: true,
+    b: 'Generic',
+    f: 'Conceptual',
+    m: 'Concept flip-style foldable',
+    y: 2026,
+    cat: 'flip-foldable',
+    cv: [720, 720, 2.0],
+    mn: [1080, 2640, 2.625],
+    a: '15',
+    t: 'Foldlab Concept Flip',
+    src: [
+      'Chrome DevTools Protocol: Emulation',
+      'https://chromedevtools.github.io/devtools-protocol/tot/Emulation/',
+    ],
+    st: 'estimated',
+    al: ['concept', 'generic', 'experimental', 'flip', 'clamshell'],
+    note: 'Not a real product. Square 360x360 cover and a tall 411x1006 main display to exercise flip layouts.',
+  },
+  {
+    id: 'concept-dual-screen',
+    concept: true,
+    b: 'Generic',
+    f: 'Conceptual',
+    m: 'Concept dual-screen',
+    y: 2026,
+    cat: 'dual-screen',
+    kind: 'dual',
+    gap: 24,
+    cv: [1080, 1920, 3.0],
+    mn: [2160, 1920, 3.0],
+    a: '15',
+    t: 'Foldlab Concept Dual',
+    src: [
+      'Chrome DevTools Protocol: Emulation',
+      'https://chromedevtools.github.io/devtools-protocol/tot/Emulation/',
+    ],
+    st: 'estimated',
+    post: ['unfolded', 'folded'],
+    al: ['concept', 'generic', 'experimental', 'dual', 'two screens'],
+    note: 'Not a real product. Two 360x640 screens with a 24 CSS px hinge gap.',
   },
 ];

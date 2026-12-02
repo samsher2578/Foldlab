@@ -104,12 +104,18 @@ describe('screenshots', () => {
   });
   it('builds safe file names', () => {
     expect(
-      screenshotFilename({
-        deviceName: 'Samsung Galaxy Z Fold5',
-        fold: 'half-folded',
-        orientation: 'portrait',
-        capturedAt: 0,
-      }),
-    ).toBe('foldlab-samsung-galaxy-z-fold5-half-folded-portrait-1970-01-01T00-00-00.png');
+      screenshotFilename(
+        {
+          deviceName: 'Samsung Galaxy Z Fold5',
+          fold: 'half-folded',
+          orientation: 'portrait',
+          capturedAt: 0,
+          fullPage: false,
+        },
+        'png',
+        690,
+        829,
+      ),
+    ).toBe('foldlab-samsung-galaxy-z-fold5-half-folded-portrait-690x829-1970-01-01T00-00-00.png');
   });
 });

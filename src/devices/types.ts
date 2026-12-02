@@ -19,11 +19,13 @@ export type DeviceFamily =
   | 'Microsoft Surface Duo'
   | 'Huawei Mate X'
   | 'Huawei Mate XT'
+  | 'Apple iPhone Duo'
   | 'Huawei Pocket'
   | 'Honor Magic V'
   | 'Honor Magic V Flip'
   | 'Xiaomi MIX Fold'
   | 'Xiaomi MIX Flip'
+  | 'Conceptual'
   | 'Custom';
 
 /** book = folds like a book (vertical hinge in natural portrait); flip = clamshell (horizontal hinge). */
@@ -43,6 +45,14 @@ export type DisplayKind = 'continuous' | 'dual-screen';
  */
 export type VerificationStatus =
   'verified' | 'physical-verified' | 'css-verified' | 'estimated' | 'unverified';
+
+/**
+ * released   = a real product that has been announced and sold
+ * conceptual = a generic, clearly experimental profile that is NOT a real product (for testing layouts)
+ */
+export type Availability = 'released' | 'conceptual';
+/** Where the existence/release of a product was confirmed. 'third-party' = press only; no manufacturer page was read. */
+export type ReleaseEvidence = 'manufacturer' | 'third-party';
 
 export interface SourceRef {
   label: string;
@@ -76,6 +86,9 @@ export interface HingeSpec {
 }
 
 export interface UserAgentSpec {
+  /** 'ios' devices get a Safari-style UA (no client hints). Rendering is still done by Chrome (Blink), not WebKit. */
+  kind?: 'android' | 'ios';
+  /** Android version, or the iOS version with an underscore (e.g. '27_0') when kind is 'ios'. */
   androidVersion: string;
   /** Model token placed in the UA string. */
   modelToken: string;
@@ -111,6 +124,10 @@ export interface DeviceProfile {
   emulationNote?: string;
   /** Number of hinges (tri-fold = 2). */
   hingeCount?: number;
+  /** Defaults to 'released' for real products and custom devices. */
+  availability?: Availability;
+  /** How the product's release was confirmed. Absent = not individually recorded (only the spec source is). */
+  releaseEvidence?: ReleaseEvidence;
   /** Release month, ISO 'YYYY-MM' when known. */
   releasedOn?: string;
   notes?: string;

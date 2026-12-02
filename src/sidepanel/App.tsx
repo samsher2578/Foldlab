@@ -5,20 +5,28 @@ import { CustomDeviceForm } from '@/components/CustomDeviceForm';
 import { DeviceInfo } from '@/components/DeviceInfo';
 import { DevicePicker } from '@/components/DevicePicker';
 import { DevicePreview } from '@/components/DevicePreview';
-import { IconClose, IconFitWindow, IconInfo, IconReload, IconRotate } from '@/components/icons';
-import { ScreenshotPanel, type Shot } from '@/components/ScreenshotPanel';
+import { IconFitWindow, IconInfo, IconReload, IconRotate } from '@/components/icons';
+import { ScreenshotPanel, type CaptureDims } from '@/components/ScreenshotPanel';
+import { useGallery } from './useGallery';
+import { Onboarding, HelpSection } from '@/components/Onboarding';
 import { Banner, Section, Segmented } from '@/components/ui';
 import { BUILT_IN_DEVICES, DEFAULT_DEVICE_ID } from '@/devices/profiles';
 import { allDevices } from '@/devices/registry';
 import type { DeviceProfile, FoldState } from '@/devices/types';
 import { LIMITS } from '@/devices/validate';
-import { defaultConfig, resolveEmulation, rotationPatch, shapeOf } from '@/emulation/resolve';
+import { defaultConfig, foldPatch, resolveEmulation, rotationPatch, shapeOf } from '@/emulation/resolve';
 import { ZOOM_MAX, ZOOM_MIN, type SimulationConfig, type ZoomSetting } from '@/emulation/types';
 import { pushRecent, toggleFavorite, type ThemePref } from '@/storage/preferences';
-import type { ConfigPatch, ScreenshotMode } from '@/types/messages';
+import type { ConfigPatch } from '@/types/messages';
 import { describeRestriction } from '@/utils/url';
 import { ApiError, call, errText } from './api';
 import { usePanelGeometry, usePrefs, useSession, useTarget } from './hooks';
+
+/** Usable area of the display the browser window is on (excludes menu bar / dock). */
+const screenRect = () => {
+  const sc = window.screen as Screen & { availLeft?: number; availTop?: number };
+  return { left: sc.availLeft ?? 0, top: sc.availTop ?? 0, width: sc.availWidth, height: sc.availHeight };
+};
 
 const FOLD_LABEL: Record<FoldState, string> = {
   unfolded: 'Unfolded',
@@ -56,6 +64,7 @@ export function App() {
   const [vpError, setVpError] = useState<string | null>(null);
   const [customZoom, setCustomZoom] = useState('');
   const [customOpen, setCustomOpen] = useState(false);
+  const [autoFitNote, setAutoFitNote] = useState<string | null>(null);
   const [debugHelp, setDebugHelp] = useState(false);
   const [uaDismissed, setUaDismissed] = useState<string | null>(null);
   const [auditState, setAuditState] = useState<AuditState>({
@@ -64,10 +73,7 @@ export function App() {
     compare: null,
     highlighted: [],
   });
-  const [shots, setShots] = useState<Shot[]>([]);
-  const [before, setBefore] = useState<number | null>(null);
-  const [after, setAfter] = useState<number | null>(null);
-  const shotKey = useRef(1);
+  const gallery = useGallery();
   const autoReloaded = useRef<string | null>(null);
 
   const busy = busyCount > 0;
@@ -291,26 +297,52 @@ export function App() {
     change({ zoom: Math.round(pct) / 100 });
   };
 
-  const fitWindow = async () => {
-    if (tabId === null || !geometry) return;
-    const res = await run(() =>
-      call({
-        type: 'fitWindow',
-        tabId,
-        geometry,
-        screen: { width: window.screen.availWidth, height: window.screen.availHeight },
-      }),
-    );
-    if (res?.blankPx && res.blankPx > 8) {
-      setInfo(
-        `Chrome's minimum window width left about ${res.blankPx}px of empty space beside the page. Chrome does not let extensions position the emulated page inside the tab, so this cannot be centered.`,
-      );
-    } else if (res?.clamped) {
-      setInfo(
-        `The screen is smaller than the device, so the page is scaled to ${Math.round(res.scale * 100)}%.`,
-      );
-    }
-  };
+  const geometryRef = useRef(geometry);
+  useEffect(() => {
+    geometryRef.current = geometry;
+  }, [geometry]);
+
+  /** Resize + center the browser window around the emulated page. `auto` = silent (no error banner). */
+  const fitWindow = useCallback(
+    async (auto = false): Promise<void> => {
+      const g = geometryRef.current;
+      if (tabId === null || !g) return;
+      const callFit = () => call({ type: 'fitWindow', tabId, geometry: g, screen: screenRect() });
+      const notify = (res: Awaited<ReturnType<typeof callFit>> | undefined) => {
+        if (!res) return;
+        let text: string | null = null;
+        if (res.blankPx > 8) {
+          text = `Chrome's minimum window width leaves about ${res.blankPx}px of empty space beside the page; Chrome gives extensions no way to center the page inside the window.`;
+        } else if (res.clamped) {
+          text = `The screen is smaller than the device, so the page is scaled to ${Math.round(res.scale * 100)}%.`;
+        }
+        // Automatic mode never opens banners: the explanation stays as a quiet line under the Auto switch.
+        if (auto) setAutoFitNote(text);
+        else if (text) setInfo(text);
+      };
+      if (!auto) return notify(await run(callFit));
+      try {
+        notify(await callFit());
+      } catch (e) {
+        // Expected, not an error: fullscreen/maximized windows cannot be resized, so opt-in auto-fit simply does
+        // nothing there (no banner, no repeated warning). Anything else is a real failure and is surfaced.
+        if (e instanceof ApiError && e.code === 'unsupported') return;
+        console.error('[foldlab] auto-fit failed', e);
+        setAutoFitNote(`Auto-fit failed: ${errText(e)}`);
+      }
+    },
+    [tabId, run],
+  );
+
+  // Keep the window fitted + centered when the emulated viewport (device, fold, orientation, custom size) changes.
+  const fitKey = rec?.resolved
+    ? `${tabId}:${rec.resolved.width}x${rec.resolved.height}:${String(rec.config.zoom)}`
+    : '';
+  useEffect(() => {
+    if (!fitKey || !prefs.autoFitWindow || !calibrated) return;
+    const t = setTimeout(() => fitWindow(true), 350);
+    return () => clearTimeout(t);
+  }, [fitKey, prefs.autoFitWindow, calibrated, fitWindow]);
   const restoreWindow = () => tabId !== null && run(() => call({ type: 'restoreWindow', tabId }));
 
   // ---- audit --------------------------------------------------------------------------------
@@ -357,10 +389,37 @@ export function App() {
   };
 
   // ---- screenshots --------------------------------------------------------------------------
-  const capture = async (mode: ScreenshotMode) => {
+  const captureDims = (): CaptureDims[] => {
+    const dimsOf = (label: string, fold?: FoldState): CaptureDims => {
+      const patch = fold ? foldPatch(profile, config, fold) : null;
+      const cfg: SimulationConfig = patch
+        ? { ...config, fold: patch.fold ?? config.fold, orientation: patch.orientation ?? config.orientation }
+        : config;
+      const r = fold || !rec?.resolved ? resolveEmulation(profile, cfg) : rec.resolved;
+      return {
+        label,
+        cssWidth: r.width,
+        dpr: r.dpr,
+        src: {
+          cssWidth: r.width,
+          cssHeight: r.height,
+          width: Math.round(r.width * r.dpr),
+          height: Math.round(r.height * r.dpr),
+        },
+      };
+    };
+    const m = prefs.captureMode;
+    if (m === 'both') return [dimsOf('Unfolded', 'unfolded'), dimsOf('Folded', 'folded')];
+    if (m === 'folded' || m === 'unfolded') return [dimsOf('', m)];
+    const cur = dimsOf('');
+    return m === 'full-page' ? [{ ...cur, src: null }] : [cur];
+  };
+  const capture = async () => {
     if (tabId === null) return;
-    const shot = await run(() => call({ type: 'screenshot', tabId, mode }));
-    if (shot) setShots((s) => [{ ...shot, key: shotKey.current++ }, ...s].slice(0, 8));
+    const mode = prefs.captureMode;
+    const results = await run(() => call({ type: 'screenshot', tabId, mode }));
+    if (!results) return;
+    await run(() => gallery.add(results, prefs.screenshot));
   };
 
   // ---- render -------------------------------------------------------------------------------
@@ -442,6 +501,9 @@ export function App() {
       </header>
 
       <main>
+        {loaded && !prefs.onboardingSeen && (
+          <Onboarding onDismiss={() => updatePrefs((p) => ({ ...p, onboardingSeen: true }))} />
+        )}
         {debugHelp && (
           <div className="help" role="note" data-testid="debug-help">
             Foldlab emulates devices on your real tab through Chrome's debugger API. While it is attached
@@ -579,7 +641,7 @@ export function App() {
             label="Fold state"
             value={resolved.fold}
             options={foldOptions}
-            onChange={(v) => change({ fold: v })}
+            onChange={(v) => change(foldPatch(profile, config, v))}
             full
             testId="fold-seg"
           />
@@ -671,35 +733,6 @@ export function App() {
                 />
                 <span className="muted small">%</span>
               </span>
-            )}
-            <span className="spacer" />
-            {rec?.windowRestore ? (
-              <button
-                type="button"
-                className="icon-btn bordered"
-                onClick={restoreWindow}
-                aria-label="Restore the original window size"
-                title="Restore the original window size"
-                data-testid="restore-window"
-              >
-                <IconClose />
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="icon-btn bordered"
-                onClick={fitWindow}
-                disabled={!running || busy || !calibrated || !geometry}
-                aria-label="Fit browser window to the device"
-                title={
-                  calibrated
-                    ? 'Resize the browser window so the page fills the area exactly (restored on Stop)'
-                    : 'Needs the docked side panel to measure the browser area'
-                }
-                data-testid="fit-window"
-              >
-                <IconFitWindow />
-              </button>
             )}
           </div>
         </div>
@@ -822,6 +855,65 @@ export function App() {
               This reloads the page, which discards unsaved form input. It is off by default.
             </div>
           )}
+          <div className="group" data-testid="window-group">
+            <div className="small">
+              <strong>Browser window</strong> (optional)
+            </div>
+            <div className="muted small">
+              Foldlab never resizes or moves your window unless you ask. Chrome cannot center the emulated
+              page, so these options instead resize the window to the page. Fullscreen and maximized windows
+              are left alone.
+            </div>
+            <div className="row">
+              <span className="row nowrap">
+                <label
+                  className="check small"
+                  title="Keep the browser window fitted to the page and centered on the screen. Resizes your window; the original size is restored on Stop."
+                >
+                  <input
+                    type="checkbox"
+                    checked={prefs.autoFitWindow}
+                    onChange={(e) => updatePrefs((p) => ({ ...p, autoFitWindow: e.target.checked }))}
+                    data-testid="auto-fit-toggle"
+                  />{' '}
+                  Fit window automatically
+                </label>
+                {rec?.windowRestore ? (
+                  <button
+                    type="button"
+                    className="btn sm"
+                    onClick={restoreWindow}
+                    aria-label="Restore the original window size and position"
+                    title="Restore the original window size and position (also happens on Stop)"
+                    data-testid="restore-window"
+                  >
+                    Restore window
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="icon-btn bordered"
+                    onClick={() => fitWindow(false)}
+                    disabled={!running || busy || !calibrated || !geometry}
+                    aria-label="Fit browser window to the device"
+                    title={
+                      calibrated
+                        ? 'Resize the browser window so the page fills the area exactly (restored on Stop)'
+                        : 'Needs the docked side panel to measure the browser area'
+                    }
+                    data-testid="fit-window"
+                  >
+                    <IconFitWindow />
+                  </button>
+                )}
+              </span>
+            </div>
+            {autoFitNote && prefs.autoFitWindow && (
+              <div className="muted small" role="status" data-testid="auto-fit-note">
+                {autoFitNote}
+              </div>
+            )}
+          </div>
           <hr className="hr" />
           <DeviceInfo profile={profile} resolved={resolved} rec={rec} />
           <details>
@@ -840,7 +932,15 @@ export function App() {
         </Section>
 
         {/* 9. Layout auditing */}
-        <Section title="Layout audit" id="section-audit" defaultOpen={false}>
+        <Section
+          title="Layout audit"
+          id="section-audit"
+          defaultOpen={false}
+          onToggle={(open) => {
+            // Highlights are an overlay in the page: remove them when the audit section is closed.
+            if (!open && audit.highlighted.length) sendHighlight([], audit.result?.issues ?? []);
+          }}
+        >
           <AuditPanel
             running={running}
             busy={busy}
@@ -867,17 +967,19 @@ export function App() {
             running={running}
             busy={busy}
             canFold={profile.postures.includes('folded')}
-            shots={shots}
-            before={before}
-            after={after}
+            mode={prefs.captureMode}
+            onMode={(m) => updatePrefs((p) => ({ ...p, captureMode: m }))}
+            settings={prefs.screenshot}
+            onSettings={(st) => updatePrefs((p) => ({ ...p, screenshot: st }))}
+            dims={captureDims()}
+            gallery={gallery}
             onCapture={capture}
-            onPin={(slot, key) => (slot === 'before' ? setBefore(key) : setAfter(key))}
-            onRemove={(key) => {
-              setShots((s) => s.filter((x) => x.key !== key));
-              if (before === key) setBefore(null);
-              if (after === key) setAfter(null);
-            }}
+            onError={setError}
           />
+        </Section>
+
+        <Section title="Help" id="section-help" defaultOpen={false}>
+          <HelpSection onShowIntro={() => updatePrefs((p) => ({ ...p, onboardingSeen: false }))} />
         </Section>
 
         <Section title="Settings" id="section-settings" defaultOpen={false}>

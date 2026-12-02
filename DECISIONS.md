@@ -74,3 +74,27 @@ Chrome's `setDeviceMetricsOverride` takes one `displayFeature`; the tri-fold's t
 ## D-18 Registry as compact data + generated inventory
 
 `data.ts` holds terse rows; `profiles.ts` builds full profiles; `scripts/inventory.mjs` generates docs/DEVICE_INVENTORY.md so docs cannot drift from data.
+
+## D-19 Screenshots: capture once at native resolution, resample locally
+
+Changing the simulated viewport or DPR to export at another size would alter the page under test (media queries, `srcset`, layout) and race with the user. The worker captures the viewport at its real native pixels (`Page.captureScreenshot`, clip scale 1) and the panel resamples with canvas (halving steps for large downscales, high-quality smoothing, aspect ratio always preserved). 1× = CSS size, 2× = 2 × CSS size, Native = captured size, Custom = width or scale. Outputs larger than the capture are labelled Upscaled. Same-size PNG exports are the capture itself (no re-encode).
+
+## D-20 Alternate fold states are temporary, locked and always restored
+
+Folded/unfolded/both captures go through `SessionManager.withTemporaryStates`, which holds the tab lock, applies each state, waits for layout to settle, restores the scroll position, and restores the original configuration in `finally`. A per-tab capture lock in the handler refuses overlapping captures (`busy`). Full-page capture is only offered as a document-height capture with a lazy-load scroll pass and a 16,384 device-px cap that is surfaced to the user as "truncated" (reliable on tested sites; inner-scroller pages capture only the document).
+
+## D-21 The gallery lives only in panel memory
+
+Screenshots are never persisted or uploaded: they are blobs with object URLs, bounded to 12 items / 192 MB, revoked on removal. Persisting images in `storage` would need `unlimitedStorage` and keeps page content longer than the user expects.
+
+## D-22 Window fitting is opt-in; fullscreen is never exited
+
+0.2.0 enabled auto-fit by default, which resized the user's window unexpectedly. Since 0.3.0 the window is only touched when the user enables "Fit window automatically" or presses "Fit window now" (Advanced emulation). Fullscreen/maximized windows are skipped silently by the opt-in auto mode (no repeated warning); the manual button explains once why it cannot resize. Stored `autoFitWindow` values from before version 2 preferences are ignored (the old `true` was a default, not a choice).
+
+## D-23 Availability and release evidence are separate from spec verification
+
+`verification` says how trustworthy the numbers are; `availability` says whether the product is real (`released`) or a generic experiment (`conceptual`); `releaseEvidence` says whether the release is confirmed by the manufacturer or only by third-party reports. The UI shows these separately in the picker filters and the Data quality list. Conceptual profiles use the neutral manufacturer "Generic" and the Chrome DevTools Protocol docs as their only source.
+
+## D-24 Pixel difference only for like-for-like captures
+
+A difference between images of different sizes/densities is meaningless. `comparability()` requires equal full-page flag, CSS size, DPR and native size (±1 px); otherwise the difference view is disabled with the reason. The result is called a "visual difference", never a defect.

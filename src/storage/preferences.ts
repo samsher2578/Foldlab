@@ -1,12 +1,14 @@
 import { DEFAULT_DEVICE_ID } from '@/devices/profiles';
 import type { DeviceProfile } from '@/devices/types';
 import { validateDeviceProfile } from '@/devices/validate';
+import { DEFAULT_EXPORT, sanitizeExport, type ExportSettings } from '@/screenshots/export';
+import type { ScreenshotMode } from '@/types/messages';
 import { ZOOM_MAX, ZOOM_MIN, type UserAgentMode, type ZoomSetting } from '@/emulation/types';
 
 export type ThemePref = 'system' | 'light' | 'dark';
 
 export interface Preferences {
-  version: 1;
+  version: 2;
   theme: ThemePref;
   favorites: string[];
   recents: string[];
@@ -17,14 +19,24 @@ export interface Preferences {
   zoom: ZoomSetting;
   /** Explicit opt-in: reload the page automatically when the user agent class changes. Off by default. */
   autoReload: boolean;
+  /**
+   * Opt-in (off by default since 0.3.0): keep the browser window fitted to the emulated page and centered on the
+   * screen (restored on Stop). Never exits fullscreen.
+   */
+  autoFitWindow: boolean;
   /** User dismissed the one-time debugger explanation. */
   debuggerNoteDismissed: boolean;
   webflowDiagnostics: boolean;
   maxIssues: number;
+  /** Screenshot export settings (resolution, format, quality). */
+  screenshot: ExportSettings;
+  captureMode: ScreenshotMode;
+  /** The short first-run introduction was dismissed (reachable again from Help). */
+  onboardingSeen: boolean;
 }
 
 export const DEFAULT_PREFS: Preferences = {
-  version: 1,
+  version: 2,
   theme: 'system',
   favorites: [],
   recents: [],
@@ -34,9 +46,13 @@ export const DEFAULT_PREFS: Preferences = {
   userAgentMode: 'mobile',
   zoom: 'fit',
   autoReload: false,
+  autoFitWindow: false,
   debuggerNoteDismissed: false,
   webflowDiagnostics: true,
   maxIssues: 60,
+  screenshot: DEFAULT_EXPORT,
+  captureMode: 'current',
+  onboardingSeen: false,
 };
 
 export const PREFS_KEY = 'foldlab:prefs';
@@ -66,10 +82,16 @@ export function sanitizePreferences(raw: unknown): Preferences {
   else if (r.zoom === 'fit') p.zoom = 'fit';
   else if (r.fitToTab === false) p.zoom = 1;
   if (typeof r.autoReload === 'boolean') p.autoReload = r.autoReload;
+  // 0.1/0.2 stored `true` as an unchosen default. Only an explicit choice made in 0.3+ (version 2) is honoured.
+  if (r.version === 2 && typeof r.autoFitWindow === 'boolean') p.autoFitWindow = r.autoFitWindow;
   if (typeof r.debuggerNoteDismissed === 'boolean') p.debuggerNoteDismissed = r.debuggerNoteDismissed;
   if (typeof r.webflowDiagnostics === 'boolean') p.webflowDiagnostics = r.webflowDiagnostics;
   if (typeof r.maxIssues === 'number' && r.maxIssues >= 10 && r.maxIssues <= 200)
     p.maxIssues = Math.floor(r.maxIssues);
+  p.screenshot = sanitizeExport(r.screenshot);
+  if (['current', 'folded', 'unfolded', 'full-page', 'both'].includes(r.captureMode as string))
+    p.captureMode = r.captureMode as ScreenshotMode;
+  if (typeof r.onboardingSeen === 'boolean') p.onboardingSeen = r.onboardingSeen;
   return p;
 }
 

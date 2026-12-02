@@ -9,6 +9,7 @@ export type FoldlabErrorCode =
   | 'unsupported'
   | 'no-session'
   | 'invalid-request'
+  | 'busy'
   | 'timeout'
   | 'unknown';
 

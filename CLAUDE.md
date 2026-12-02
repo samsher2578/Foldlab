@@ -6,7 +6,7 @@ Foldlab is a Chrome MV3 extension that simulates foldable/dual-screen devices on
 
 - NEVER render target sites in an iframe. NEVER proxy. NEVER remove/bypass CSP or X-Frame-Options. NEVER disable browser security.
 - No paid APIs, backend, remote hosted code, analytics or telemetry. All logic is local.
-- Minimal permissions (`debugger`, `sidePanel`, `storage`, `tabs`; no host permissions, no content scripts). Any new permission needs an entry in `docs/PERMISSIONS.md` and `DECISIONS.md`.
+- Minimal permissions (`debugger`, `sidePanel`, `storage`, `tabs`; no host permissions, no content scripts). Any new permission needs an entry in `PERMISSIONS.md` and `DECISIONS.md`.
 - No placeholder features. A feature is only "working" when a test (or a documented manual check) proves it. Do not fabricate results; record real ones in `TESTING_REGISTER.md`.
 - No silent failures: errors are surfaced in the UI or logged with `console.error`. Never `catch {}` around something that hides a real failure (only for best-effort cleanup, with a comment).
 - Do not hide Chrome's debugging banner. Preserve cookies/storage/auth of the tested page.
@@ -18,13 +18,13 @@ Foldlab is a Chrome MV3 extension that simulates foldable/dual-screen devices on
 src/
   sidepanel/    React UI (App.tsx, hooks.ts, api.ts, styles.css). Talks to the worker ONLY via runtime messages;
                 reads session state from chrome.storage.session (source of truth) and prefs from storage.local.
-  components/   Presentational pieces (DeviceSelector, DevicePreview diagram, AuditPanel, ScreenshotPanel, ...)
+  components/   Presentational pieces (DevicePicker, DevicePreview diagram, AuditPanel, ScreenshotPanel, PreviewDialog, ComparePanel, Onboarding, ...)
   background/   Service worker: index.ts (listeners, sender check), handler.ts (request -> manager), validate.ts (strict parsing)
   emulation/    geometry.ts (side-panel -> tab area math, window fit), resolve.ts (PURE: profile+config -> CDP params), commands.ts (param builders, UA), engine.ts (attach/apply/stop),
                 manager.ts (per-tab sessions, queue + coalescing, persistence, rehydration), transport.ts (CdpTransport abstraction), errors.ts
   devices/      data.ts (compact rows), profiles.ts (builder), types.ts, validate.ts (+ custom builder), search.ts (aliases, filters, grouping), registry.ts
   audit/        injected.ts (self-contained functions serialised into the page), runner.ts, summary.ts, report.ts, types.ts
-  screenshots/  capture.ts
+  screenshots/  capture.ts (native viewport + full-page capture), export.ts (size math, resample/encode), gallery.ts (limits, eviction), compare.ts + compare-render.ts, zip.ts, image-info.ts
   storage/      preferences.ts (sanitising load/save)
   types/        messages.ts (typed protocol)
 tests/{unit,integration,e2e,fixtures,compat,poc,visual}   (visual = headful real-Chrome scripts that use screencapture; not part of CI)
@@ -44,6 +44,9 @@ Key invariants:
 10. **Device data separates physical and CSS verification** (`physicalSource`, `cssSource`). Never mark CSS values verified because the physical resolution is documented. Tri-folds are `emulation: 'partial'`.
 11. UA reload hints are class-based (`loadedUaClass`); window resizes made by Foldlab are remembered in `windowRestore` and always restored on Stop.
 12. No `dangerouslySetInnerHTML`, `innerHTML` with data, `eval`, or `new Function` in extension pages. Page-derived strings (selectors, text) are rendered as React text and escaped in Markdown reports.
+13. **Screenshots are captured at native resolution once and resampled locally** (`screenshots/export.ts`); never change the simulated viewport/DPR to export a different size. Alternate fold states go through `SessionManager.withTemporaryStates` (restores config and scroll in `finally`) and the handler's per-tab capture lock. The gallery lives in panel memory only (`sidepanel/useGallery.ts`, limits in `screenshots/gallery.ts`, object URLs always revoked).
+14. **Never resize or move the user's window unless they opted in** (`autoFitWindow`, default off) and never exit fullscreen.
+15. Devices carry `availability` (released/conceptual) and optional `releaseEvidence`; never present third-party-only releases as manufacturer-confirmed.
 
 ## Commands
 

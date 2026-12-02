@@ -35,6 +35,14 @@ export function DeviceInfo({
         <Badge title="Continuous = one flexible panel with a fold crease; dual-screen = two panels with a physical hinge gap">
           {profile.displayKind}
         </Badge>
+        {profile.availability === 'conceptual' && (
+          <Badge
+            kind="warning"
+            title="A generic profile for experimenting with layouts. It is not a real product."
+          >
+            conceptual
+          </Badge>
+        )}
         {profile.emulation === 'partial' && (
           <Badge kind="warning" title={profile.emulationNote}>
             partial emulation
@@ -92,6 +100,49 @@ export function DeviceInfo({
             </dd>
           </>
         )}
+        <dt>Data quality</dt>
+        <dd data-testid="info-quality">
+          <ul className="plain">
+            <li>
+              Hardware specs:{' '}
+              {profile.custom
+                ? 'user-defined'
+                : profile.availability === 'conceptual'
+                  ? 'none (not a real product)'
+                  : profile.physicalSource
+                    ? 'official / documented source'
+                    : 'not confirmed'}
+            </li>
+            <li>
+              CSS viewport:{' '}
+              {profile.custom
+                ? 'user-defined'
+                : profile.cssSource
+                  ? 'measured (stated by a source)'
+                  : 'estimated (physical ÷ DPR)'}
+            </li>
+            <li>
+              Release:{' '}
+              {profile.custom
+                ? 'n/a'
+                : profile.availability === 'conceptual'
+                  ? 'conceptual / experimental'
+                  : profile.releaseEvidence === 'manufacturer'
+                    ? 'confirmed by the manufacturer'
+                    : profile.releaseEvidence === 'third-party'
+                      ? 'reported by third-party sources only'
+                      : 'not individually recorded'}
+            </li>
+            <li>
+              Emulation:{' '}
+              {profile.availability === 'conceptual'
+                ? 'experimental'
+                : profile.emulation === 'partial'
+                  ? 'partial'
+                  : 'full (Chrome device metrics + posture)'}
+            </li>
+          </ul>
+        </dd>
         <dt>Source</dt>
         <dd>
           <a href={profile.source.url} target="_blank" rel="noopener noreferrer">
