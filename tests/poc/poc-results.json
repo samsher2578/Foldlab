@@ -1,0 +1,89 @@
+{
+  "chromium": "playwright chromium-1255",
+  "capabilities": {
+    "Emulation.setDeviceMetricsOverride": "supported",
+    "Emulation.setTouchEmulationEnabled": "supported",
+    "Emulation.setDevicePostureOverride": "supported",
+    "Emulation.setDisplayFeaturesOverride": "supported",
+    "Emulation.clearDisplayFeaturesOverride": "supported",
+    "Emulation.clearDevicePostureOverride": "supported"
+  },
+  "results": [
+    {
+      "name": "tab found",
+      "pass": true,
+      "detail": "tabId=1010161271"
+    },
+    {
+      "name": "attach",
+      "pass": true
+    },
+    {
+      "name": "device metrics applied",
+      "pass": true,
+      "detail": "{\"w\":412,\"h\":915,\"dpr\":2.625}"
+    },
+    {
+      "name": "touch emulation",
+      "pass": true,
+      "detail": "{\"pts\":5,\"hasTouch\":false,\"coarse\":true}"
+    },
+    {
+      "name": "foldable via setDeviceMetricsOverride accepted",
+      "pass": true
+    },
+    {
+      "name": "viewport segments media query (metrics path)",
+      "pass": true,
+      "detail": "{\"seg\":\"segments\",\"posture\":\"posture\",\"segments\":\"n/a\",\"mqPosture\":true,\"hv\":true}"
+    },
+    {
+      "name": "device-posture media query (metrics path)",
+      "pass": true,
+      "detail": "{\"seg\":\"segments\",\"posture\":\"posture\",\"segments\":\"n/a\",\"mqPosture\":true,\"hv\":true}"
+    },
+    {
+      "name": "dedicated posture command",
+      "pass": true
+    },
+    {
+      "name": "dedicated display-features command",
+      "pass": true
+    },
+    {
+      "name": "dedicated commands effect observable",
+      "pass": false,
+      "detail": "{\"mqPosture\":true,\"hv\":false}"
+    },
+    {
+      "name": "emulation survives reload",
+      "pass": true,
+      "detail": "{\"w\":673,\"dpr\":2.625,\"pts\":5,\"hv\":false}"
+    },
+    {
+      "name": "emulation survives navigation + redirect",
+      "pass": true,
+      "detail": "{\"w\":673,\"url\":\"http://127.0.0.1:49253/basic.html?redirected=1\"}"
+    },
+    {
+      "name": "restored after detach",
+      "pass": true,
+      "detail": "{\"w\":1280,\"dpr\":1,\"pts\":0,\"hv\":false}"
+    },
+    {
+      "name": "X-Frame-Options/frame-ancestors page renders top-level",
+      "pass": true,
+      "detail": "{\"xfo\":\"DENY\",\"w\":412,\"top\":true,\"title\":\"Foldlab fixture\"}"
+    },
+    {
+      "name": "password-protected page works under emulation (credentials kept)",
+      "pass": true,
+      "detail": "{\"title\":\"Foldlab fixture\",\"w\":412}"
+    },
+    {
+      "name": "cookie preserved (no storage reset)",
+      "pass": true,
+      "detail": "fl_session=abc123"
+    }
+  ]
+}

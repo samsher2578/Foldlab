@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-wf-site="000000000000000000000000" data-wf-page="000000000000000000000001">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta content="Webflow" name="generator" />
+    <title>Webflow-like fixture</title>
+    <style>
+      body {
+        margin: 0;
+        font: 16px system-ui;
+      }
+      .w-nav {
+        display: block;
+        background: #eee;
+        padding: 8px;
+      }
+      .w-nav-button {
+        display: none;
+      }
+      .w-nav-menu {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        width: 200px;
+      }
+      .w-layout-grid {
+        display: grid;
+        grid-template-columns: 400px 400px 400px;
+        gap: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w-nav" data-collapse="medium">
+      <div class="w-nav-menu">
+        <a href="#">Home</a> <a href="#">About us and a very long menu label</a> <a href="#">Contact</a>
+      </div>
+      <div class="w-nav-button">menu</div>
+    </div>
+    <div class="w-container">
+      <div class="w-layout-grid">
+        <div>A</div>
+        <div>B</div>
+        <div>C</div>
+      </div>
+    </div>
+  </body>
+</html>

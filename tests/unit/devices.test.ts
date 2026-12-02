@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+import { BUILT_IN_DEVICES, DEFAULT_DEVICE_ID, getBuiltInDevice } from '@/devices/profiles';
+import { buildCustomProfile, validateDeviceProfile } from '@/devices/validate';
+
+describe('built-in device library', () => {
+  it('every profile passes validation', () => {
+    for (const d of BUILT_IN_DEVICES) expect(validateDeviceProfile(d), d.id).toEqual([]);
+  });
+  it('ids are unique and the default exists', () => {
+    const ids = BUILT_IN_DEVICES.map((d) => d.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(getBuiltInDevice(DEFAULT_DEVICE_ID)).toBeDefined();
+  });
+  it('covers every requested device family', () => {
+    const fams = new Set(BUILT_IN_DEVICES.map((d) => d.family));
+    for (const f of [
+      'Samsung Galaxy Z Fold',
+      'Samsung Galaxy Z Flip',
+      'Samsung Galaxy Z TriFold',
+      'Google Pixel Fold',
+      'OnePlus Open',
+      'OPPO Find N',
+      'OPPO Find N Flip',
+      'Motorola Razr',
+      'Microsoft Surface Duo',
+      'Huawei Mate X',
+      'Huawei Mate XT',
+      'Huawei Pocket',
+      'Honor Magic V',
+      'Honor Magic V Flip',
+      'Xiaomi MIX Fold',
+      'Xiaomi MIX Flip',
+    ]) {
+      expect(fams.has(f as never), f).toBe(true);
+    }
+    expect(
+      BUILT_IN_DEVICES.filter((d) => d.family === 'Samsung Galaxy Z Fold').length,
+    ).toBeGreaterThanOrEqual(8); // multiple generations
+  });
+  it('keeps physical resolution and CSS viewport distinct and consistent (css x dpr ~ physical)', () => {
+    for (const d of BUILT_IN_DEVICES) {
+      for (const k of ['cover', 'main'] as const) {
+        const s = d[k];
+        if (d.cssSource) continue; // CSS stated by a source (DevTools preset): may legitimately differ from physical / dpr
+        const gap = k === 'main' && d.displayKind === 'dual-screen' ? d.hinge.gapCss : 0;
+        expect(
+          Math.abs((s.css.width - gap) * s.dpr - s.resolution.width) / s.resolution.width,
+          `${d.id}.${k}`,
+        ).toBeLessThan(0.03);
+        expect(s.css.width).not.toBe(s.resolution.width === s.css.width && s.dpr !== 1 ? s.css.width : -1);
+      }
+    }
+  });
+  it('distinguishes dual-screen devices with a hinge gap from continuous displays', () => {
+    for (const d of BUILT_IN_DEVICES) {
+      if (d.displayKind === 'dual-screen') expect(d.hinge.gapCss, d.id).toBeGreaterThan(0);
+      else expect(d.hinge.gapCss, d.id).toBe(0);
+    }
+    expect(getBuiltInDevice('microsoft-surface-duo')?.displayKind).toBe('dual-screen');
+    expect(getBuiltInDevice('samsung-galaxy-z-flip5')?.hinge.axis).toBe('horizontal');
+    expect(getBuiltInDevice('samsung-galaxy-z-fold5')?.hinge.axis).toBe('vertical');
+  });
+  it('verification statuses require matching, dated https sources; nothing is verified without them', () => {
+    for (const d of BUILT_IN_DEVICES) {
+      expect(d.source.url, d.id).toMatch(/^https:\/\//);
+      const needPhys = d.verification === 'verified' || d.verification === 'physical-verified';
+      const needCss = d.verification === 'verified' || d.verification === 'css-verified';
+      if (needPhys) {
+        expect(d.physicalSource?.url, d.id).toMatch(/^https:\/\//);
+        expect(d.physicalSource?.checkedOn, d.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      }
+      if (needCss) expect(d.cssSource?.url, d.id).toMatch(/^https:\/\//);
+      // A documented physical resolution never upgrades the CSS viewport to "verified" on its own.
+      if (d.verification === 'physical-verified') expect(d.cssSource, d.id).toBeUndefined();
+    }
+    const bad = { ...structuredClone(BUILT_IN_DEVICES[0]!), verification: 'verified' as const };
+    delete (bad as { physicalSource?: unknown }).physicalSource;
+    delete (bad as { cssSource?: unknown }).cssSource;
+    const f = validateDeviceProfile(bad).map((i) => i.field);
+    expect(f).toContain('physicalSource');
+    expect(f).toContain('cssSource');
+  });
+  it('Chrome DevTools preset CSS viewports are used where they exist (Fold5, Fold6, Pixel 9 Pro Fold, Duo)', () => {
+    expect(getBuiltInDevice('samsung-galaxy-z-fold5')?.main.css).toEqual({ width: 690, height: 829 });
+    expect(getBuiltInDevice('samsung-galaxy-z-fold6')?.main.css).toEqual({ width: 744, height: 860 });
+    expect(getBuiltInDevice('google-pixel-9-pro-fold')?.cover.css).toEqual({ width: 412, height: 922 });
+    expect(getBuiltInDevice('microsoft-surface-duo')?.cover.css).toEqual({ width: 540, height: 720 });
+    expect(getBuiltInDevice('microsoft-surface-duo')?.verification).toBe('verified');
+  });
+  it('Surface Duo spanned size matches the documented 1114x720 with a 34px hinge', () => {
+    const duo = getBuiltInDevice('microsoft-surface-duo')!;
+    expect(duo.main.css).toEqual({ width: 1114, height: 720 });
+    expect(duo.hinge.gapCss).toBe(34);
+  });
+});
+
+describe('device validation', () => {
+  const base = getBuiltInDevice('samsung-galaxy-z-fold4')!; // physical/dpr-derived CSS (no CSS source)
+  it('rejects mixing physical and CSS values', () => {
+    const bad = structuredClone(base);
+    bad.main.css = { width: bad.main.resolution.width, height: bad.main.resolution.height }; // physical used as CSS
+    expect(validateDeviceProfile(bad).some((i) => i.field === 'main.css')).toBe(true);
+  });
+  it('rejects bad hinge/gap combinations and out-of-range values', () => {
+    const a = structuredClone(base);
+    a.hinge.gapCss = 20; // continuous must have 0
+    expect(validateDeviceProfile(a).some((i) => i.field === 'hinge.gapCss')).toBe(true);
+    const b = structuredClone(getBuiltInDevice('microsoft-surface-duo')!);
+    b.hinge.gapCss = 0;
+    expect(validateDeviceProfile(b).some((i) => i.field === 'hinge.gapCss')).toBe(true);
+    const c = structuredClone(base);
+    c.main.dpr = 99;
+    expect(validateDeviceProfile(c).some((i) => i.field === 'main.dpr')).toBe(true);
+    const d = structuredClone(base);
+    d.hinge.position = 1.2;
+    expect(validateDeviceProfile(d).some((i) => i.field === 'hinge.position')).toBe(true);
+  });
+  it('builds valid custom devices (always unverified) and rejects invalid input', () => {
+    const ok = buildCustomProfile(
+      {
+        name: 'Lab',
+        kind: 'dual-screen',
+        mainWidth: 1000,
+        mainHeight: 700,
+        coverWidth: 480,
+        coverHeight: 700,
+        dpr: 2,
+        hingeGap: 30,
+      },
+      'custom-lab-1',
+    );
+    expect(ok.issues).toEqual([]);
+    expect(ok.profile).toMatchObject({
+      custom: true,
+      verification: 'unverified',
+      displayKind: 'dual-screen',
+    });
+    expect(ok.profile?.main.resolution).toEqual({ width: 2000, height: 1400 });
+    const bad = buildCustomProfile(
+      {
+        name: 'x',
+        kind: 'book-foldable',
+        mainWidth: 10,
+        mainHeight: 700,
+        coverWidth: 480,
+        coverHeight: 700,
+        dpr: 2,
+        hingeGap: 0,
+      },
+      'custom-x',
+    );
+    expect(bad.profile).toBeUndefined();
+    expect(bad.issues.length).toBeGreaterThan(0);
+  });
+});

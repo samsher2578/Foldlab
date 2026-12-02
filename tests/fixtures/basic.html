@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Foldlab fixture</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 0;
+        padding: 16px;
+      }
+      #seg {
+        padding: 8px;
+        background: #eef;
+      }
+      @media (horizontal-viewport-segments: 2) {
+        #seg::after {
+          content: ' [h-segments:2]';
+        }
+      }
+      @media (vertical-viewport-segments: 2) {
+        #seg::after {
+          content: ' [v-segments:2]';
+        }
+      }
+      @media (device-posture: folded) {
+        #posture::after {
+          content: ' [posture:folded]';
+        }
+      }
+      @media (device-posture: continuous) {
+        #posture::after {
+          content: ' [posture:continuous]';
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Foldlab fixture</h1>
+    <p id="seg">segments</p>
+    <p id="posture">posture</p>
+    <input id="field" aria-label="state field" />
+    <script>
+      window.__loadedAt = Date.now();
+    </script>
+  </body>
+</html>

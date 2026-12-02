@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Foldlab audit fixture</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px system-ui,
+          sans-serif;
+      }
+      #wide {
+        width: 1500px;
+        height: 30px;
+        background: #fcc;
+      }
+      #tiny {
+        width: 14px;
+        height: 14px;
+        padding: 0;
+        border: 1px solid #333;
+        display: block;
+        margin: 8px;
+      }
+      #hinge-btn {
+        position: absolute;
+        top: 120px;
+        left: 520px;
+        width: 100px;
+        height: 44px;
+      }
+      #clipped {
+        width: 60px;
+        height: 24px;
+        overflow: hidden;
+        white-space: nowrap;
+        margin: 8px;
+      }
+      #offcanvas {
+        position: fixed;
+        top: 0;
+        left: -400px;
+        width: 300px;
+        height: 100%;
+        background: #ddd;
+      }
+      #scroller {
+        width: 300px;
+        overflow-x: auto;
+        margin: 8px;
+      }
+      #scroller > div {
+        width: 1200px;
+        height: 20px;
+        background: #cfc;
+      }
+      #hidden-wide {
+        display: none;
+        width: 3000px;
+      }
+      #minw {
+        min-width: 2000px;
+        height: 10px;
+      }
+      #bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 60%;
+        background: rgba(0, 0, 0, 0.1);
+        pointer-events: none;
+      }
+      #para {
+        margin: 220px 8px 8px;
+      }
+      /* The h1 spans the display; it gets a text line crossing the hinge */
+    </style>
+  </head>
+  <body>
+    <h1 id="title">Audit fixture heading that is long enough to run across the hinge gap</h1>
+    <div id="wide">wide block</div>
+    <button id="tiny" aria-label="tiny"></button>
+    <button id="hinge-btn">Hinge button</button>
+    <div id="clipped">This text is much longer than its sixty pixel clipped container</div>
+    <nav id="offcanvas" aria-label="off canvas"><a href="#a">Off-canvas link</a></nav>
+    <div id="scroller"><div>scrollable content</div></div>
+    <div id="hidden-wide">hidden</div>
+    <div id="minw"></div>
+    <div id="bar"></div>
+    <p id="para">Paragraph text for the layout fixture.</p>
+    <form id="clobber">
+      <input name="tagName" aria-label="clobbered" /><input name="id" aria-label="clobbered id" />
+    </form>
+  </body>
+</html>

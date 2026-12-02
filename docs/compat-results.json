@@ -1,0 +1,550 @@
+{
+  "ranAt": "2026-12-02T07:53:12.973Z",
+  "browser": "Playwright Chromium (chromium-1255, headless, Chrome for Testing build)",
+  "device": "Samsung Galaxy Z Fold5, half-folded then folded",
+  "results": [
+    {
+      "site": "YouTube",
+      "url": "https://www.youtube.com",
+      "status": "PASS",
+      "details": {
+        "httpStatus": 200,
+        "finalUrl": "https://www.youtube.com/",
+        "title": "YouTube",
+        "live": {
+          "w": 690,
+          "innerW": 690,
+          "h": 829,
+          "top": true,
+          "posture": true,
+          "seg": true,
+          "touch": 5,
+          "mobileUA": true,
+          "iframes": 0
+        },
+        "screenshot": "903x2315px",
+        "audit": {
+          "findings": 3,
+          "errors": 0,
+          "webflowDetected": false
+        },
+        "restored": true,
+        "checks": {
+          "viewport690": true,
+          "topLevelDocument": true,
+          "segments2": true,
+          "posture": true,
+          "touch5": true,
+          "mobileUA": true,
+          "foldedW344": true
+        }
+      }
+    },
+    {
+      "site": "adidas",
+      "url": "https://www.adidas.com",
+      "status": "LIMITED",
+      "details": {
+        "httpStatus": 403,
+        "finalUrl": "https://www.adidas.com/",
+        "title": "adidas",
+        "live": {
+          "w": 690,
+          "innerW": 690,
+          "h": 829,
+          "top": true,
+          "posture": true,
+          "seg": true,
+          "touch": 5,
+          "mobileUA": true,
+          "iframes": 0
+        },
+        "screenshot": "903x2315px",
+        "audit": {
+          "findings": 1,
+          "errors": 0,
+          "webflowDetected": false
+        },
+        "restored": true,
+        "limitation": "Emulation mechanics worked, but the site answered HTTP 403 (bot/geo protection or missing page). The real page content could not be evaluated; no protection was bypassed.",
+        "checks": {
+          "viewport690": true,
+          "topLevelDocument": true,
+          "segments2": true,
+          "posture": true,
+          "touch5": true,
+          "mobileUA": true,
+          "foldedW344": true
+        }
+      }
+    },
+    {
+      "site": "Google",
+      "url": "https://www.google.com",
+      "status": "PASS",
+      "details": {
+        "httpStatus": 200,
+        "finalUrl": "https://www.google.com/",
+        "title": "Google",
+        "live": {
+          "w": 690,
+          "innerW": 690,
+          "h": 829,
+          "top": true,
+          "posture": true,
+          "seg": true,
+          "touch": 5,
+          "mobileUA": true,
+          "iframes": 0
+        },
+        "screenshot": "903x2315px",
+        "audit": {
+          "findings": 11,
+          "errors": 0,
+          "webflowDetected": false
+        },
+        "restored": true,
+        "checks": {
+          "viewport690": true,
+          "topLevelDocument": true,
+          "segments2": true,
+          "posture": true,
+          "touch5": true,
+          "mobileUA": true,
+          "foldedW344": true
+        }
+      }
+    },
+    {
+      "site": "Wikipedia",
+      "url": "https://www.wikipedia.org",
+      "status": "PASS",
+      "details": {
+        "httpStatus": 200,
+        "finalUrl": "https://www.wikipedia.org/",
+        "title": "Wikipedia",
+        "live": {
+          "w": 690,
+          "innerW": 690,
+          "h": 829,
+          "top": true,
+          "posture": true,
+          "seg": true,
+          "touch": 5,
+          "mobileUA": true,
+          "iframes": 0
+        },
+        "screenshot": "903x2315px",
+        "audit": {
+          "findings": 8,
+          "errors": 0,
+          "webflowDetected": false
+        },
+        "restored": true,
+        "checks": {
+          "viewport690": true,
+          "topLevelDocument": true,
+          "segments2": true,
+          "posture": true,
+          "touch5": true,
+          "mobileUA": true,
+          "foldedW344": true
+        }
+      }
+    },
+    {
+      "site": "GitHub",
+      "url": "https://www.github.com",
+      "status": "PASS",
+      "details": {
+        "httpStatus": 200,
+        "finalUrl": "https://github.com/",
+        "title": "GitHub · Change is constant. GitHub keeps you ahead. · GitHub · GitHub",
+        "live": {
+          "w": 690,
+          "innerW": 690,
+          "h": 829,
+          "top": true,
+          "posture": true,
+          "seg": true,
+          "touch": 5,
+          "mobileUA": true,
+          "iframes": 0
+        },
+        "screenshot": "903x2315px",
+        "audit": {
+          "findings": 60,
+          "errors": 0,
+          "webflowDetected": false
+        },
+        "restored": true,
+        "checks": {
+          "viewport690": true,
+          "topLevelDocument": true,
+          "segments2": true,
+          "posture": true,
+          "touch5": true,
+          "mobileUA": true,
+          "foldedW344": true
+        }
+      }
+    },
+    {
+      "site": "Webflow (public marketing site, built with Webflow)",
+      "url": "https://webflow.com",
+      "status": "PASS",
+      "details": {
+        "httpStatus": 200,
+        "finalUrl": "https://webflow.com/",
+        "title": "Webflow: The agentic web platform for modern businesses",
+        "live": {
+          "w": 690,
+          "innerW": 690,
+          "h": 829,
+          "top": true,
+          "posture": true,
+          "seg": true,
+          "touch": 5,
+          "mobileUA": true,
+          "iframes": 5
+        },
+        "screenshot": "903x2315px",
+        "audit": {
+          "findings": 17,
+          "errors": 0,
+          "webflowDetected": true
+        },
+        "restored": true,
+        "checks": {
+          "viewport690": true,
+          "topLevelDocument": true,
+          "segments2": true,
+          "posture": true,
+          "touch5": true,
+          "mobileUA": true,
+          "foldedW344": true
+        }
+      }
+    },
+    {
+      "site": "Webflow staging candidate: client-first.webflow.io",
+      "url": "https://client-first.webflow.io",
+      "status": "PASS",
+      "details": {
+        "httpStatus": 200,
+        "finalUrl": "https://client-first.webflow.io/",
+        "title": "Client-First Style System for Webflow by Finsweet",
+        "live": {
+          "w": 690,
+          "innerW": 690,
+          "h": 829,
+          "top": true,
+          "posture": true,
+          "seg": true,
+          "touch": 5,
+          "mobileUA": true,
+          "iframes": 0
+        },
+        "screenshot": "903x2315px",
+        "audit": {
+          "findings": 30,
+          "errors": 0,
+          "webflowDetected": true
+        },
+        "restored": true,
+        "checks": {
+          "viewport690": true,
+          "topLevelDocument": true,
+          "segments2": true,
+          "posture": true,
+          "touch5": true,
+          "mobileUA": true,
+          "foldedW344": true
+        }
+      }
+    },
+    {
+      "site": "Webflow staging: brandemic2027.webflow.io (Freakins portfolio page)",
+      "url": "https://brandemic2027.webflow.io/portfolio/freakins",
+      "status": "PASS",
+      "details": {
+        "httpStatus": 200,
+        "finalUrl": "https://brandemic2027.webflow.io/portfolio/freakins",
+        "title": "Freakins",
+        "live": {
+          "w": 690,
+          "innerW": 690,
+          "h": 829,
+          "top": true,
+          "posture": true,
+          "seg": true,
+          "touch": 5,
+          "mobileUA": true,
+          "iframes": 0
+        },
+        "sweep": [
+          {
+            "label": "flip8-portrait",
+            "ok": true,
+            "viewport": "411x960@2.625",
+            "scale": 0.489,
+            "page": {
+              "cw": 411,
+              "h": 960,
+              "dpr": 2.625,
+              "hseg": false,
+              "vseg": false,
+              "posture": false,
+              "hscroll": false
+            },
+            "shot": "1079x2520"
+          },
+          {
+            "label": "flip8-half-folded",
+            "ok": true,
+            "viewport": "411x960@2.625",
+            "scale": 0.489,
+            "page": {
+              "cw": 411,
+              "h": 960,
+              "dpr": 2.625,
+              "hseg": false,
+              "vseg": true,
+              "posture": true,
+              "hscroll": false
+            },
+            "shot": "1079x2520"
+          },
+          {
+            "label": "duo-spanned",
+            "ok": true,
+            "viewport": "1114x720@2.5",
+            "scale": 0.651,
+            "page": {
+              "cw": 1114,
+              "h": 720,
+              "dpr": 2.5,
+              "hseg": true,
+              "vseg": false,
+              "posture": false,
+              "hscroll": false
+            },
+            "shot": "2785x1800"
+          },
+          {
+            "label": "fold8-unfolded",
+            "ok": true,
+            "viewport": "704x933@2.625",
+            "scale": 0.503,
+            "page": {
+              "cw": 704,
+              "h": 933,
+              "dpr": 2.625,
+              "hseg": false,
+              "vseg": false,
+              "posture": false,
+              "hscroll": false
+            },
+            "shot": "1848x2449"
+          },
+          {
+            "label": "fold8-landscape",
+            "ok": true,
+            "viewport": "933x704@2.625",
+            "scale": 0.666,
+            "page": {
+              "cw": 933,
+              "h": 704,
+              "dpr": 2.625,
+              "hseg": false,
+              "vseg": false,
+              "posture": false,
+              "hscroll": false
+            },
+            "shot": "2449x1848"
+          },
+          {
+            "label": "trifold",
+            "ok": true,
+            "viewport": "1080x792@2",
+            "scale": 0.592,
+            "page": {
+              "cw": 1080,
+              "h": 792,
+              "dpr": 2,
+              "hseg": false,
+              "vseg": false,
+              "posture": false,
+              "hscroll": false
+            },
+            "shot": "2160x1584"
+          }
+        ],
+        "screenshot": "903x2315px",
+        "audit": {
+          "findings": 12,
+          "errors": 0,
+          "webflowDetected": true
+        },
+        "restored": true,
+        "checks": {
+          "viewport690": true,
+          "topLevelDocument": true,
+          "segments2": true,
+          "posture": true,
+          "touch5": true,
+          "mobileUA": true,
+          "foldedW344": true
+        }
+      }
+    },
+    {
+      "site": "Local test site",
+      "url": "http://127.0.0.1:51457/basic.html",
+      "status": "PASS",
+      "details": {
+        "httpStatus": 200,
+        "finalUrl": "http://127.0.0.1:51457/basic.html",
+        "title": "Foldlab fixture",
+        "live": {
+          "w": 690,
+          "innerW": 690,
+          "h": 829,
+          "top": true,
+          "posture": true,
+          "seg": true,
+          "touch": 5,
+          "mobileUA": true,
+          "iframes": 0
+        },
+        "screenshot": "903x2315px",
+        "audit": {
+          "findings": 1,
+          "errors": 0,
+          "webflowDetected": false
+        },
+        "restored": true,
+        "checks": {
+          "viewport690": true,
+          "topLevelDocument": true,
+          "segments2": true,
+          "posture": true,
+          "touch5": true,
+          "mobileUA": true,
+          "foldedW344": true
+        }
+      }
+    },
+    {
+      "site": "Local site that forbids framing (X-Frame-Options: DENY + CSP frame-ancestors none)",
+      "url": "http://127.0.0.1:51457/noframe.html",
+      "status": "PASS",
+      "details": {
+        "httpStatus": 200,
+        "finalUrl": "http://127.0.0.1:51457/noframe.html",
+        "title": "Foldlab fixture",
+        "live": {
+          "w": 690,
+          "innerW": 690,
+          "h": 829,
+          "top": true,
+          "posture": true,
+          "seg": true,
+          "touch": 5,
+          "mobileUA": true,
+          "iframes": 0
+        },
+        "screenshot": "903x2315px",
+        "audit": {
+          "findings": 1,
+          "errors": 0,
+          "webflowDetected": false
+        },
+        "restored": true,
+        "checks": {
+          "viewport690": true,
+          "topLevelDocument": true,
+          "segments2": true,
+          "posture": true,
+          "touch5": true,
+          "mobileUA": true,
+          "foldedW344": true
+        }
+      }
+    },
+    {
+      "site": "Local password-protected site (HTTP Basic auth)",
+      "url": "http://127.0.0.1:51457/protected.html",
+      "status": "PASS",
+      "details": {
+        "httpStatus": 200,
+        "finalUrl": "http://127.0.0.1:51457/protected.html",
+        "title": "Foldlab protected fixture",
+        "live": {
+          "w": 690,
+          "innerW": 690,
+          "h": 829,
+          "top": true,
+          "posture": true,
+          "seg": true,
+          "touch": 5,
+          "mobileUA": true,
+          "iframes": 0
+        },
+        "screenshot": "903x2315px",
+        "audit": {
+          "findings": 1,
+          "errors": 0,
+          "webflowDetected": false
+        },
+        "restored": true,
+        "checks": {
+          "viewport690": true,
+          "topLevelDocument": true,
+          "segments2": true,
+          "posture": true,
+          "touch5": true,
+          "mobileUA": true,
+          "foldedW344": true
+        }
+      }
+    },
+    {
+      "site": "Local Webflow-like fixture",
+      "url": "http://127.0.0.1:51457/webflow.html",
+      "status": "PASS",
+      "details": {
+        "httpStatus": 200,
+        "finalUrl": "http://127.0.0.1:51457/webflow.html",
+        "title": "Webflow-like fixture",
+        "live": {
+          "w": 690,
+          "innerW": 1232,
+          "h": 1481,
+          "top": true,
+          "posture": true,
+          "seg": true,
+          "touch": 5,
+          "mobileUA": true,
+          "iframes": 0
+        },
+        "screenshot": "903x2315px",
+        "audit": {
+          "findings": 6,
+          "errors": 4,
+          "webflowDetected": true
+        },
+        "restored": true,
+        "checks": {
+          "viewport690": true,
+          "topLevelDocument": true,
+          "segments2": true,
+          "posture": true,
+          "touch5": true,
+          "mobileUA": true,
+          "foldedW344": true
+        }
+      }
+    }
+  ]
+}
