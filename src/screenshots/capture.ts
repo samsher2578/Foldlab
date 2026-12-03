@@ -71,14 +71,21 @@ export async function captureViewport(
 ): Promise<ScreenshotResult> {
   const r = rec.resolved;
   if (!r) throw new Error('No resolved emulation for this session.');
-  const res = await engine.atUnitScale(rec, () =>
-    engine.send<{ data: string }>(rec.tabId, 'Page.captureScreenshot', {
+  const res = await engine.atUnitScale(rec, async () => {
+    // The capture clip is in DOCUMENT coordinates: it must start where the user has scrolled to, or a scrolled
+    // page is captured blank (the top of the document is not rendered).
+    const metrics = await engine.send<{ cssVisualViewport?: { pageX?: number; pageY?: number } }>(
+      rec.tabId,
+      'Page.getLayoutMetrics',
+    );
+    const at = metrics.cssVisualViewport;
+    return engine.send<{ data: string }>(rec.tabId, 'Page.captureScreenshot', {
       format: 'png',
       fromSurface: true,
       captureBeyondViewport: false,
-      clip: { x: 0, y: 0, width: r.width, height: r.height, scale: 1 },
-    }),
-  );
+      clip: { x: at?.pageX ?? 0, y: at?.pageY ?? 0, width: r.width, height: r.height, scale: 1 },
+    });
+  });
   const size = pngSize(res.data) ?? {
     width: Math.round(r.width * r.dpr),
     height: Math.round(r.height * r.dpr),

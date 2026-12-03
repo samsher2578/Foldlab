@@ -23,7 +23,7 @@ test.describe('core simulation (real chrome.debugger, real tabs)', () => {
     const manifest = await h.sw.evaluate(() => chrome.runtime.getManifest());
     expect(manifest.manifest_version).toBe(3);
     expect(manifest.name).toBe('Foldlab');
-    expect(manifest.version).toBe('0.4.0');
+    expect(manifest.version).toBe('0.4.1');
     expect([...(manifest.permissions ?? [])].sort()).toEqual(['debugger', 'sidePanel', 'storage', 'tabs']);
     expect(manifest.host_permissions).toBeUndefined();
     expect(manifest.content_scripts).toBeUndefined();

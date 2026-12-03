@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 — Blank screenshots fixed (2026-12-03)
+
+- **Fixed:** viewport, folded, unfolded and "both" screenshots came out blank when the page was scrolled down: the capture always started at the top of the document instead of at the scroll position.
+
 ## 0.4.0 — Breakpoint tags, more devices (2026-12-03)
 
 - **Added:** breakpoint tags (Mobile / Fold / Tab / Desktop) where the address row was, with popular devices under the active tag. New single-screen profiles: 5 phones and 4 tablets (screen size and DPR from Playwright 1.65.2 device descriptors) and 4 generic desktop sizes. Desktop presets use no touch and a desktop user agent; tablets send tablet user agents; the fold switch is hidden for single-screen devices.

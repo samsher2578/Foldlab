@@ -328,3 +328,40 @@ test.describe('visual zoom does not leak into captures', () => {
     }
   });
 });
+
+test.describe('capture of a scrolled page', () => {
+  test('viewport captures show what is on screen after scrolling, and keep the scroll position', async ({
+    h,
+  }) => {
+    const { page, panel, tabId } = await start(h, '/basic.html', 'iphone duo', 'apple-iphone-duo');
+    await page.bringToFront();
+    // blue page; a red band sits exactly where the viewport will be after scrolling to y=3000
+    await page.evaluate(() => {
+      document.body.style.margin = '0';
+      document.body.style.padding = '0'; // the fixture pads the body
+      document.body.innerHTML =
+        '<div style="height:6000px;background:#00f;position:relative">' +
+        '<div style="position:absolute;top:3000px;left:0;right:0;height:1000px;background:#f00"></div></div>';
+      window.scrollTo(0, 3000);
+    });
+    for (const mode of ['current', 'unfolded', 'folded'] as const) {
+      await page.bringToFront();
+      const px = await panel.evaluate(
+        async ([id, m]) => {
+          const res = await chrome.runtime.sendMessage({ type: 'screenshot', tabId: id, mode: m });
+          const shot = res.data?.[0];
+          if (!shot) return { error: JSON.stringify(res).slice(0, 300) };
+          const bin = Uint8Array.from(atob(shot.png), (c) => c.charCodeAt(0));
+          const bmp = await createImageBitmap(new Blob([bin], { type: 'image/png' }));
+          const ctx = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d')!;
+          ctx.drawImage(bmp, 0, 0);
+          const at = (x: number, y: number) => [...ctx.getImageData(x, y, 1, 1).data.slice(0, 3)].join(',');
+          return { top: at(bmp.width >> 1, 20), middle: at(bmp.width >> 1, bmp.height >> 1) };
+        },
+        [tabId, mode] as const,
+      );
+      expect.soft(px, mode).toEqual({ top: '255,0,0', middle: '255,0,0' });
+      expect(await page.evaluate(() => scrollY)).toBe(3000);
+    }
+  });
+});

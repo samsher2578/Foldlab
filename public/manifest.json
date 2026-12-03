@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Foldlab",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Test websites on foldable and dual-screen phones in real Chrome tabs. Everything runs locally.",
   "minimum_chrome_version": "120",
   "permissions": ["debugger", "sidePanel", "storage", "tabs"],
