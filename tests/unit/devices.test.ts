@@ -2,6 +2,9 @@ import { matchesFilter } from '@/devices/search';
 import { describe, expect, it } from 'vitest';
 import { BUILT_IN_DEVICES, DEFAULT_DEVICE_ID, getBuiltInDevice } from '@/devices/profiles';
 import { buildCustomProfile, validateDeviceProfile } from '@/devices/validate';
+import { breakpointOf, BREAKPOINTS, POPULAR } from '@/devices/search';
+import { buildMobileUserAgent } from '@/emulation/commands';
+import { defaultConfig, inputDefaults } from '@/emulation/resolve';
 
 describe('built-in device library', () => {
   it('every profile passes validation', () => {
@@ -177,5 +180,37 @@ describe('availability and release evidence', () => {
     const con = BUILT_IN_DEVICES.filter((d) => matchesFilter(d, 'conceptual', []));
     expect(rel.length + con.length).toBe(BUILT_IN_DEVICES.length);
     expect(con.every((d) => d.availability === 'conceptual')).toBe(true);
+  });
+});
+
+describe('breakpoint tags', () => {
+  it('every tag offers popular devices that exist and belong to it', () => {
+    for (const { id } of BREAKPOINTS) {
+      expect(POPULAR[id].length).toBeGreaterThanOrEqual(3);
+      for (const d of POPULAR[id]) expect(breakpointOf(getBuiltInDevice(d)!), d).toBe(id);
+    }
+  });
+  it('desktop presets use no touch and a desktop user agent; handhelds follow the preference', () => {
+    const prefs = { touch: true, userAgentMode: 'mobile' as const };
+    const desk = getBuiltInDevice('desktop-1440x900')!;
+    expect(defaultConfig(desk)).toMatchObject({
+      touch: false,
+      userAgentMode: 'desktop',
+      orientation: 'landscape',
+    });
+    expect(inputDefaults(desk, prefs)).toEqual({ touch: false, userAgentMode: 'desktop' });
+    expect(inputDefaults(getBuiltInDevice('apple-iphone-17')!, prefs)).toEqual(prefs);
+  });
+  it('tablets get tablet user agents', () => {
+    const base = 'Mozilla/5.0 Chrome/158.0.0.0 Safari/537.36';
+    expect(buildMobileUserAgent(getBuiltInDevice('apple-ipad-pro-11')!, base).userAgent).toContain(
+      '(iPad; CPU OS 12_2',
+    );
+    expect(buildMobileUserAgent(getBuiltInDevice('samsung-galaxy-tab-s9')!, base).userAgent).not.toContain(
+      'Mobile',
+    );
+    expect(buildMobileUserAgent(getBuiltInDevice('samsung-galaxy-s24')!, base).userAgent).toContain(
+      'Mobile Safari',
+    );
   });
 });

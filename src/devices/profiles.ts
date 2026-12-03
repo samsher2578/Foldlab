@@ -4,8 +4,8 @@ import type { DeviceProfile, DisplaySpec, SourceRef } from './types';
 /** Date the specification sources were read (see docs/DEVICE_DATA.md). */
 export const SPECS_CHECKED_ON = '2026-12-02';
 
-const ref = (r?: [string, string]): SourceRef | undefined =>
-  r ? { label: r[0], url: r[1], checkedOn: SPECS_CHECKED_ON } : undefined;
+const ref = (r?: [string, string], checkedOn = SPECS_CHECKED_ON): SourceRef | undefined =>
+  r ? { label: r[0], url: r[1], checkedOn } : undefined;
 
 /**
  * Physical resolution and the CSS viewport are DIFFERENT numbers. css = round(physical / dpr) is only a derivation;
@@ -28,15 +28,15 @@ function dualSpan(r: DeviceRow): [number, number] {
 function toProfile(r: DeviceRow): DeviceProfile {
   const dual = r.kind === 'dual';
   const tri = r.cat === 'tri-fold';
-  const physicalSource = ref(r.ph);
-  const cssSource = ref(r.css);
+  const physicalSource = ref(r.ph, r.chk);
+  const cssSource = ref(r.css, r.chk);
   const notes = [r.note].filter(Boolean).join(' ');
   return {
     id: r.id,
     manufacturer: r.b,
     model: r.m,
     family: r.f,
-    releaseYear: r.y,
+    ...(r.y ? { releaseYear: r.y } : {}),
     ...(r.on ? { releasedOn: r.on } : {}),
     category: r.cat,
     displayKind: dual ? 'dual-screen' : 'continuous',
@@ -50,7 +50,11 @@ function toProfile(r: DeviceRow): DeviceProfile {
       gapCss: dual ? (r.gap ?? 0) : 0,
       position: 0.5,
     },
-    userAgent: { androidVersion: r.a, modelToken: r.t, ...(r.ios ? { kind: 'ios' as const } : {}) },
+    userAgent: {
+      androidVersion: r.a,
+      modelToken: r.t,
+      ...(r.ios ? { kind: r.cat === 'tablet' ? ('ipad' as const) : ('ios' as const) } : {}),
+    },
     source: { label: r.src[0], url: r.src[1] },
     verification: r.st,
     ...(physicalSource ? { physicalSource } : {}),

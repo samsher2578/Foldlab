@@ -1,5 +1,11 @@
 import { getBuiltInDevice } from '@/devices/profiles';
-import { foldPatch, rotationPatch, supportedFoldStates, defaultConfig } from '@/emulation/resolve';
+import {
+  foldPatch,
+  rotationPatch,
+  supportedFoldStates,
+  defaultConfig,
+  inputDefaults,
+} from '@/emulation/resolve';
 import { SessionManager, type SessionStore, type TabInfo } from '@/emulation/manager';
 import { ChromeDebuggerTransport } from '@/emulation/transport';
 import type { SessionRecord } from '@/emulation/types';
@@ -176,11 +182,7 @@ async function runCommand(command: string): Promise<void> {
       custom ?? getBuiltInDevice(prefs.lastDeviceId) ?? getBuiltInDevice('samsung-galaxy-z-fold5');
     if (!profile) return;
     const base = defaultConfig(profile);
-    await manager.start(
-      tab.id,
-      { ...base, touch: prefs.touch, userAgentMode: prefs.userAgentMode, zoom: prefs.zoom },
-      custom,
-    );
+    await manager.start(tab.id, { ...base, ...inputDefaults(profile, prefs), zoom: prefs.zoom }, custom);
     return;
   }
   if (!rec) return;

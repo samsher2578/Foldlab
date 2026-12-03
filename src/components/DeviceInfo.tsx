@@ -32,9 +32,11 @@ export function DeviceInfo({
         <Badge kind={profile.verification} title={VERIFY_HELP[profile.verification]}>
           {profile.verification}
         </Badge>
-        <Badge title="Continuous = one flexible panel with a fold crease; dual-screen = two panels with a physical hinge gap">
-          {profile.displayKind}
-        </Badge>
+        {profile.postures.length > 1 && (
+          <Badge title="Continuous = one flexible panel with a fold crease; dual-screen = two panels with a physical hinge gap">
+            {profile.displayKind}
+          </Badge>
+        )}
         {profile.availability === 'conceptual' && (
           <Badge
             kind="warning"
@@ -135,7 +137,7 @@ export function DeviceInfo({
             </li>
             <li>
               Emulation:{' '}
-              {profile.availability === 'conceptual'
+              {profile.availability === 'conceptual' && profile.category !== 'desktop'
                 ? 'experimental'
                 : profile.emulation === 'partial'
                   ? 'partial'

@@ -12,7 +12,7 @@ export interface DeviceRow {
   b: string;
   f: DeviceFamily;
   m: string;
-  y: number;
+  y?: number;
   on?: string;
   cat: DeviceCategory;
   cv: [number, number, number, number?];
@@ -27,6 +27,8 @@ export interface DeviceRow {
   kind?: 'dual';
   /** iOS device: Safari-style user agent (version in `a`, e.g. '27_0'). */
   ios?: boolean;
+  /** Date the sources of this row were read, when it differs from SPECS_CHECKED_ON. */
+  chk?: string;
   gap?: number;
   post?: FoldState[];
   hc?: number;
@@ -39,7 +41,208 @@ export interface DeviceRow {
   concept?: true;
 }
 
-export const DEVICE_ROWS: DeviceRow[] = [
+const PLAYWRIGHT: [string, string] = [
+  'Playwright 1.65.2 device descriptors',
+  'https://github.com/microsoft/playwright/blob/main/packages/playwright-core/src/server/deviceDescriptorsSource.json',
+];
+
+/** Single-screen phone or tablet. The CSS viewport/DPR come from Playwright; physical pixels are only CSS x DPR. */
+function handheld(
+  r: Pick<DeviceRow, 'id' | 'b' | 'f' | 'm' | 'y' | 'cat' | 'a' | 't' | 'al'> & { ios?: boolean },
+  [w, h]: [number, number],
+  dpr: number,
+): DeviceRow {
+  const screen: DeviceRow['cv'] = [Math.round(w * dpr), Math.round(h * dpr), dpr];
+  return {
+    ...r,
+    cv: screen,
+    mn: screen,
+    cssv: [
+      [w, h],
+      [w, h],
+    ],
+    post: ['unfolded'],
+    src: PLAYWRIGHT,
+    css: PLAYWRIGHT,
+    st: 'css-verified',
+    chk: '2026-12-03',
+    note: 'Screen size and DPR as listed by Playwright; physical pixels shown are CSS size x DPR, not a manufacturer figure.',
+  };
+}
+
+/** Generic desktop/laptop window size (not a product). */
+function desktop(w: number, h: number, label: string): DeviceRow {
+  return {
+    id: `desktop-${w}x${h}`,
+    concept: true,
+    b: 'Generic',
+    f: 'Desktop',
+    m: `${label} ${w}×${h}`,
+    cat: 'desktop',
+    cv: [w, h, 1],
+    mn: [w, h, 1],
+    a: '15',
+    t: 'Foldlab Desktop',
+    src: [
+      'Chrome DevTools Protocol: Emulation',
+      'https://chromedevtools.github.io/devtools-protocol/tot/Emulation/',
+    ],
+    st: 'estimated',
+    post: ['unfolded'],
+    al: ['desktop', 'laptop', 'pc'],
+    note: 'Not a real product. A common desktop window size used as a breakpoint preset (DPR 1).',
+  };
+}
+
+const SINGLE_SCREEN_ROWS: DeviceRow[] = [
+  handheld(
+    {
+      id: 'apple-iphone-17',
+      b: 'Apple',
+      f: 'Apple iPhone',
+      m: 'iPhone 17',
+      y: 2025,
+      cat: 'phone',
+      a: '18_7',
+      t: 'iPhone',
+      ios: true,
+      al: ['mobile'],
+    },
+    [402, 874],
+    3,
+  ),
+  handheld(
+    {
+      id: 'apple-iphone-17-pro-max',
+      b: 'Apple',
+      f: 'Apple iPhone',
+      m: 'iPhone 17 Pro Max',
+      y: 2025,
+      cat: 'phone',
+      a: '18_7',
+      t: 'iPhone',
+      ios: true,
+      al: ['mobile'],
+    },
+    [440, 956],
+    3,
+  ),
+  handheld(
+    {
+      id: 'apple-iphone-15',
+      b: 'Apple',
+      f: 'Apple iPhone',
+      m: 'iPhone 15',
+      y: 2023,
+      cat: 'phone',
+      a: '17_5',
+      t: 'iPhone',
+      ios: true,
+      al: ['mobile'],
+    },
+    [393, 852],
+    3,
+  ),
+  handheld(
+    {
+      id: 'samsung-galaxy-s24',
+      b: 'Samsung',
+      f: 'Samsung Galaxy S',
+      m: 'Galaxy S24',
+      y: 2024,
+      cat: 'phone',
+      a: '14',
+      t: 'SM-S921U',
+      al: ['mobile', 'android'],
+    },
+    [360, 780],
+    3,
+  ),
+  handheld(
+    {
+      id: 'google-pixel-10',
+      b: 'Google',
+      f: 'Google Pixel',
+      m: 'Pixel 10',
+      y: 2025,
+      cat: 'phone',
+      a: '16',
+      t: 'Pixel 10',
+      al: ['mobile', 'android'],
+    },
+    [360, 808],
+    3,
+  ),
+  handheld(
+    {
+      id: 'apple-ipad-gen-11',
+      b: 'Apple',
+      f: 'Apple iPad',
+      m: 'iPad (gen 11)',
+      y: 2025,
+      cat: 'tablet',
+      a: '18_5',
+      t: 'iPad',
+      ios: true,
+      al: ['tab', 'tablet'],
+    },
+    [656, 944],
+    2.5,
+  ),
+  handheld(
+    {
+      id: 'apple-ipad-gen-7',
+      b: 'Apple',
+      f: 'Apple iPad',
+      m: 'iPad (gen 7)',
+      y: 2019,
+      cat: 'tablet',
+      a: '12_2',
+      t: 'iPad',
+      ios: true,
+      al: ['tab', 'tablet'],
+    },
+    [810, 1080],
+    2,
+  ),
+  handheld(
+    {
+      id: 'apple-ipad-pro-11',
+      b: 'Apple',
+      f: 'Apple iPad',
+      m: 'iPad Pro 11',
+      y: 2018,
+      cat: 'tablet',
+      a: '12_2',
+      t: 'iPad',
+      ios: true,
+      al: ['tab', 'tablet'],
+    },
+    [834, 1194],
+    2,
+  ),
+  handheld(
+    {
+      id: 'samsung-galaxy-tab-s9',
+      b: 'Samsung',
+      f: 'Samsung Galaxy Tab',
+      m: 'Galaxy Tab S9',
+      y: 2023,
+      cat: 'tablet',
+      a: '14',
+      t: 'SM-X710',
+      al: ['tab', 'tablet', 'android'],
+    },
+    [640, 1024],
+    2.5,
+  ),
+  desktop(1280, 720, 'Desktop'),
+  desktop(1366, 768, 'Laptop'),
+  desktop(1440, 900, 'Laptop'),
+  desktop(1920, 1080, 'Desktop'),
+];
+
+const FOLDABLE_ROWS: DeviceRow[] = [
   {
     id: 'apple-iphone-duo',
     rel: 'manufacturer',
@@ -1495,3 +1698,5 @@ export const DEVICE_ROWS: DeviceRow[] = [
     note: 'Not a real product. Two 360x640 screens with a 24 CSS px hinge gap.',
   },
 ];
+
+export const DEVICE_ROWS: DeviceRow[] = [...FOLDABLE_ROWS, ...SINGLE_SCREEN_ROWS];

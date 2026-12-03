@@ -128,6 +128,16 @@ export function computeScale(
   return Math.max(0.1, Math.round(s * 1000) / 1000);
 }
 
+export function inputDefaults(
+  profile: DeviceProfile,
+  prefs: Pick<SimulationConfig, 'touch' | 'userAgentMode'>,
+): Pick<SimulationConfig, 'touch' | 'userAgentMode'> {
+  // Desktop presets never emulate touch or a mobile user agent, whatever the handheld preference is.
+  return profile.category === 'desktop'
+    ? { touch: false, userAgentMode: 'desktop' }
+    : { touch: prefs.touch, userAgentMode: prefs.userAgentMode };
+}
+
 /** Default config for a profile. */
 export function defaultConfig(profile: DeviceProfile): SimulationConfig {
   const base = shapeOf(profile.main.css.width, profile.main.css.height);
@@ -135,8 +145,7 @@ export function defaultConfig(profile: DeviceProfile): SimulationConfig {
     profileId: profile.id,
     fold: 'unfolded',
     orientation: base,
-    touch: true,
-    userAgentMode: 'mobile',
+    ...inputDefaults(profile, { touch: true, userAgentMode: 'mobile' }),
     zoom: 'fit',
   };
 }

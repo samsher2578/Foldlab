@@ -40,3 +40,35 @@ test.describe('panel UX (0.3.0)', () => {
       .toBe(false);
   });
 });
+
+test.describe('breakpoint tags', () => {
+  test('tags switch between mobile, fold, tablet and desktop and apply the viewport to the tab', async ({
+    h,
+  }) => {
+    const { page, tabId } = await h.openSite(`${h.server.origin}/basic.html`);
+    const panel = await h.openPanel(tabId);
+    await expect(panel.getByTestId('bp-fold')).toHaveAttribute('aria-pressed', 'true');
+    await panel.getByTestId('bp-mobile').click();
+    await expect(panel.getByTestId('fold-seg')).toHaveCount(0); // single screen: no fold switch
+    await panel.getByTestId('start').click();
+    await expect(panel.getByTestId('status')).toContainText('Simulating');
+    const probe = () =>
+      page.evaluate(() => ({ w: innerWidth, touch: navigator.maxTouchPoints > 0, ua: navigator.userAgent }));
+    await expect.poll(async () => (await probe()).w).toBe(402);
+    expect(await probe()).toMatchObject({ touch: true, ua: expect.stringContaining('iPhone') });
+    await panel.getByTestId('bp-desktop').click();
+    await expect.poll(async () => (await probe()).w).toBe(1280);
+    expect((await probe()).touch).toBe(false);
+    expect((await probe()).ua).not.toContain('Mobile');
+    await panel.getByTestId('bp-tablet').click();
+    await expect.poll(async () => (await probe()).w).toBe(656);
+    expect(await probe()).toMatchObject({ touch: true, ua: expect.stringContaining('iPad') });
+    await panel.getByTestId('quick-samsung-galaxy-tab-s9').click();
+    await expect.poll(async () => (await probe()).w).toBe(640);
+    await panel.getByTestId('bp-fold').click();
+    await expect(panel.getByTestId('fold-seg')).toBeVisible();
+    await expect.poll(async () => (await probe()).w).not.toBe(640);
+    await expect(panel.getByTestId('error-banner')).toHaveCount(0);
+    await panel.getByTestId('stop').click();
+  });
+});

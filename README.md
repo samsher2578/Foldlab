@@ -28,7 +28,7 @@ Or install the packaged build: `npm run package` writes `release/foldlab-<versio
 ## Use
 
 1. Open the website in a normal tab (use Chrome's own address bar and reload button).
-2. Open the **device picker** (search `Fold7`, `Z Flip 7`, `Duo`, `pixel pro fold`…; filter by Released / Custom / Conceptual / Book / Flip / Dual-screen / Tri-fold / ★ Favorites; recents on top; newest first).
+2. Tap a breakpoint tag (**Mobile / Fold / Tab / Desktop**) for popular devices, or open the **device picker** (search `Fold7`, `Z Flip 7`, `Duo`, `pixel pro fold`…; filter by Released / Custom / Conceptual / Book / Flip / Dual-screen / Tri-fold / ★ Favorites; recents on top; newest first).
 3. Press **Start**. Chrome shows its "started debugging this browser" bar; this is required by the debugger API (info icon in the panel explains it).
 4. Use **Unfolded / Half-folded / Folded**, **Portrait / Landscape** (or the rotate button) and the **viewing mode**: Fit (default), 100%, 75%, 50% or custom. Zoom is visual only: the page still sees the full CSS viewport and DPR.
 5. Foldlab **never resizes or moves your browser window** unless you ask: an optional "Fit window" mode lives under **Advanced emulation → Browser window** (off by default; the original size/position come back on Stop; fullscreen windows are left alone). See "Placement" below.

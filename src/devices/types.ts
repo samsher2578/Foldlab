@@ -25,11 +25,18 @@ export type DeviceFamily =
   | 'Honor Magic V Flip'
   | 'Xiaomi MIX Fold'
   | 'Xiaomi MIX Flip'
+  | 'Apple iPhone'
+  | 'Apple iPad'
+  | 'Samsung Galaxy S'
+  | 'Samsung Galaxy Tab'
+  | 'Google Pixel'
+  | 'Desktop'
   | 'Conceptual'
   | 'Custom';
 
 /** book = folds like a book (vertical hinge in natural portrait); flip = clamshell (horizontal hinge). */
-export type DeviceCategory = 'book-foldable' | 'flip-foldable' | 'dual-screen' | 'tri-fold';
+export type DeviceCategory =
+  'book-foldable' | 'flip-foldable' | 'dual-screen' | 'tri-fold' | 'phone' | 'tablet' | 'desktop';
 
 /** continuous = one flexible panel (fold crease, no gap); dual-screen = two panels with a physical hinge gap. */
 export type DisplayKind = 'continuous' | 'dual-screen';
@@ -86,8 +93,8 @@ export interface HingeSpec {
 }
 
 export interface UserAgentSpec {
-  /** 'ios' devices get a Safari-style UA (no client hints). Rendering is still done by Chrome (Blink), not WebKit. */
-  kind?: 'android' | 'ios';
+  /** 'ios'/'ipad' devices get a Safari-style UA (no client hints). Rendering is still done by Chrome (Blink), not WebKit. */
+  kind?: 'android' | 'ios' | 'ipad';
   /** Android version, or the iOS version with an underscore (e.g. '27_0') when kind is 'ios'. */
   androidVersion: string;
   /** Model token placed in the UA string. */

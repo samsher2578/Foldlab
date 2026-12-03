@@ -37,20 +37,23 @@ const CHROME_BRAND_GREASE = { brand: 'Not.A/Brand', version: '24' };
 export function buildMobileUserAgent(profile: DeviceProfile, originalUserAgent: string) {
   const major = /Chrome\/(\d+)/.exec(originalUserAgent)?.[1] ?? '120';
   const { androidVersion, modelToken } = profile.userAgent;
-  if (profile.userAgent.kind === 'ios') {
+  if (profile.userAgent.kind === 'ios' || profile.userAgent.kind === 'ipad') {
+    const ipad = profile.userAgent.kind === 'ipad';
     // Safari-style UA. Safari sends no UA client hints, so no metadata. The page is still rendered by Blink.
     const v = androidVersion.split('_')[0] ?? androidVersion;
     return {
       userAgent:
-        `Mozilla/5.0 (iPhone; CPU iPhone OS ${androidVersion} like Mac OS X) AppleWebKit/605.1.15 ` +
+        `Mozilla/5.0 (${ipad ? 'iPad; CPU OS' : 'iPhone; CPU iPhone OS'} ${androidVersion} like Mac OS X) AppleWebKit/605.1.15 ` +
         `(KHTML, like Gecko) Version/${v}.0 Mobile/15E148 Safari/604.1`,
-      platform: 'iPhone',
+      platform: ipad ? 'iPad' : 'iPhone',
       userAgentMetadata: undefined,
     };
   }
+  // Android tablets leave out the "Mobile" token.
+  const tablet = profile.category === 'tablet';
   const userAgent =
     `Mozilla/5.0 (Linux; Android ${androidVersion}; ${modelToken}) AppleWebKit/537.36 ` +
-    `(KHTML, like Gecko) Chrome/${major}.0.0.0 Mobile Safari/537.36`;
+    `(KHTML, like Gecko) Chrome/${major}.0.0.0 ${tablet ? '' : 'Mobile '}Safari/537.36`;
   return {
     userAgent,
     platform: 'Android',
@@ -69,7 +72,7 @@ export function buildMobileUserAgent(profile: DeviceProfile, originalUserAgent: 
       platformVersion: androidVersion,
       architecture: '',
       model: modelToken,
-      mobile: true,
+      mobile: !tablet,
     },
   };
 }

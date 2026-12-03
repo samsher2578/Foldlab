@@ -3,6 +3,7 @@ import type { AuditIssue, AuditResult } from '@/audit/types';
 import { AuditPanel, buildCompare, type AuditCompare } from '@/components/AuditPanel';
 import { CustomDeviceForm } from '@/components/CustomDeviceForm';
 import { DeviceInfo } from '@/components/DeviceInfo';
+import { BreakpointBar } from '@/components/BreakpointBar';
 import { DevicePicker } from '@/components/DevicePicker';
 import { DevicePreview } from '@/components/DevicePreview';
 import { IconFitWindow, IconInfo, IconRotate } from '@/components/icons';
@@ -14,7 +15,14 @@ import { BUILT_IN_DEVICES, DEFAULT_DEVICE_ID } from '@/devices/profiles';
 import { allDevices } from '@/devices/registry';
 import type { DeviceProfile, FoldState } from '@/devices/types';
 import { LIMITS } from '@/devices/validate';
-import { defaultConfig, foldPatch, resolveEmulation, rotationPatch, shapeOf } from '@/emulation/resolve';
+import {
+  defaultConfig,
+  inputDefaults,
+  foldPatch,
+  resolveEmulation,
+  rotationPatch,
+  shapeOf,
+} from '@/emulation/resolve';
 import { ZOOM_MAX, ZOOM_MIN, type SimulationConfig, type ZoomSetting } from '@/emulation/types';
 import { pushRecent, toggleFavorite, type ThemePref } from '@/storage/preferences';
 import type { ConfigPatch } from '@/types/messages';
@@ -98,8 +106,7 @@ export function App() {
     const base = defaultConfig(profileFor(prefs.lastDeviceId));
     return {
       ...base,
-      touch: prefs.touch,
-      userAgentMode: prefs.userAgentMode,
+      ...inputDefaults(profileFor(prefs.lastDeviceId), prefs),
       zoom: prefs.zoom,
       ...draftPatch,
     };
@@ -110,6 +117,12 @@ export function App() {
   const caps = rec?.capabilities;
   const foldableUnsupported = caps?.foldable === 'unsupported' && caps.dedicatedPosture !== 'supported';
   const customProfile = profile.custom ? profile : undefined;
+  const foldable = profile.postures.length > 1;
+  // A saved folded/both capture mode does not apply to single-screen devices.
+  const captureMode =
+    !profile.postures.includes('folded') && (prefs.captureMode === 'folded' || prefs.captureMode === 'both')
+      ? 'current'
+      : prefs.captureMode;
 
   // ---- helpers ------------------------------------------------------------------------------
   const run = useCallback(async <T,>(fn: () => Promise<T>): Promise<T | undefined> => {
@@ -156,10 +169,31 @@ export function App() {
       updatePrefs((pr) => ({ ...pr, lastDeviceId: id, recents: pushRecent(pr.recents, id) }));
       setVpError(null);
       if (rec) {
+        // Crossing to or from a desktop preset switches touch and user agent, without overwriting the saved choice.
+        const crossesDesktop = (p.category === 'desktop') !== (profile.category === 'desktop');
+        if (crossesDesktop) {
+          await run(() =>
+            call({
+              type: 'update',
+              tabId: rec.tabId,
+              patch: {
+                profileId: id,
+                fold: 'unfolded',
+                orientation: defaultConfig(p).orientation,
+                customViewport: null,
+                customDpr: null,
+                ...inputDefaults(p, prefs),
+              },
+              ...(p.custom ? { customProfile: p } : {}),
+            }),
+          );
+          return;
+        }
         // A newly picked device starts in its own natural orientation (e.g. Surface Duo spans landscape-shaped).
         await change(
           {
             profileId: id,
+            ...(p.postures.length === 1 ? { fold: 'unfolded' as const } : {}),
             orientation: defaultConfig(p).orientation,
             customViewport: null,
             customDpr: null,
@@ -170,7 +204,7 @@ export function App() {
         setDraftPatch({});
       }
     },
-    [rec, change, profileFor, updatePrefs],
+    [rec, change, profileFor, updatePrefs, profile, prefs, run],
   );
 
   const start = useCallback(async () => {
@@ -212,8 +246,8 @@ export function App() {
     await change({
       fold: base.fold,
       orientation: base.orientation,
-      touch: true,
-      userAgentMode: 'mobile',
+      touch: base.touch,
+      userAgentMode: base.userAgentMode,
       zoom: 'fit',
       customViewport: null,
       customDpr: null,
@@ -395,7 +429,7 @@ export function App() {
         },
       };
     };
-    const m = prefs.captureMode;
+    const m = captureMode;
     if (m === 'both') return [dimsOf('Unfolded', 'unfolded'), dimsOf('Folded', 'folded')];
     if (m === 'folded' || m === 'unfolded') return [dimsOf('', m)];
     const cur = dimsOf('');
@@ -403,7 +437,7 @@ export function App() {
   };
   const capture = async () => {
     if (tabId === null) return;
-    const mode = prefs.captureMode;
+    const mode = captureMode;
     const results = await run(() => call({ type: 'screenshot', tabId, mode }));
     if (!results) return;
     await run(() => gallery.add(results, prefs.screenshot));
@@ -559,7 +593,8 @@ export function App() {
           )}
         </div>
 
-        {/* 3. Device picker */}
+        {/* 3. Breakpoint tags and device picker */}
+        <BreakpointBar devices={devices} selected={profile} recents={prefs.recents} onSelect={selectDevice} />
         <DevicePicker
           devices={devices}
           selected={profile}
@@ -583,14 +618,16 @@ export function App() {
 
         {/* 4. Fold / posture   5. Rotation + viewport fitting */}
         <div className="block">
-          <Segmented<FoldState>
-            label="Fold state"
-            value={resolved.fold}
-            options={foldOptions}
-            onChange={(v) => change(foldPatch(profile, config, v))}
-            full
-            testId="fold-seg"
-          />
+          {foldable && (
+            <Segmented<FoldState>
+              label="Fold state"
+              value={resolved.fold}
+              options={foldOptions}
+              onChange={(v) => change(foldPatch(profile, config, v))}
+              full
+              testId="fold-seg"
+            />
+          )}
           <div className="view-row">
             <Segmented<'portrait' | 'landscape'>
               label="Orientation"
@@ -913,7 +950,7 @@ export function App() {
             running={running}
             busy={busy}
             canFold={profile.postures.includes('folded')}
-            mode={prefs.captureMode}
+            mode={captureMode}
             onMode={(m) => updatePrefs((p) => ({ ...p, captureMode: m }))}
             settings={prefs.screenshot}
             onSettings={(st) => updatePrefs((p) => ({ ...p, screenshot: st }))}

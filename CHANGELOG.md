@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Added:** breakpoint tags (Mobile / Fold / Tab / Desktop) where the address row was, with popular devices under the active tag. New single-screen profiles: 5 phones and 4 tablets (screen size and DPR from Playwright 1.65.2 device descriptors) and 4 generic desktop sizes. Desktop presets use no touch and a desktop user agent; tablets send tablet user agents; the fold switch is hidden for single-screen devices.
 - **Removed:** the website address row (URL box, Go and reload buttons) from the panel; Chrome's own address bar does the same. The unused navigation request was removed from the worker. The "Reload" button in the user-agent hint stays.
 - **Fixed:** a screenshot could come out with the page shrunk into the top-left of the image, leaving empty space on the right and bottom (reported on iPhone Duo portrait with Fit below 100%). The visual zoom is now set to 100% for the moment of the capture and restored afterwards; the page flashes briefly. The simulated viewport and DPR are unchanged. The fault was not reproducible in headless or automated headed Chrome, so the fix needs confirmation in the reporting browser.
 
