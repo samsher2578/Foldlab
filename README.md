@@ -1,47 +1,107 @@
 # Foldlab
 
-Test your website on foldable phones and dual-screen devices **in a real Chrome tab**.
+Test your website on foldable phones, dual-screen devices, phones, tablets and desktop sizes **in a real Chrome tab**.
 
-Foldlab uses Chrome's debugger API and the Chrome DevTools Protocol (CDP) to emulate a device on the tab you are already looking at. Your site stays a normal top-level document: cookies, sign-in sessions, `localhost`, staging sites and pages that forbid iframes (`X-Frame-Options`, CSP `frame-ancestors`) all work, because Foldlab never embeds, proxies or rewrites anything.
+**Version 0.5.0** · Chrome 120+ · Manifest V3 · Runs entirely on your computer
+
+![Foldlab side panel next to a page simulated unfolded and folded](docs/store/store-1-fold-states.png)
+
+## Contents
+
+- [What it does](#what-it-does)
+- [Features](#features)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Using Foldlab](#using-foldlab)
+- [Fold states](#fold-states)
+- [Layout audit](#layout-audit)
+- [Screenshots](#screenshots)
+- [Privacy and permissions](#privacy-and-permissions)
+- [Troubleshooting](#troubleshooting)
+- [Limitations](#limitations)
+- [Development](#development)
+- [Documentation](#documentation)
+
+## What it does
+
+Foldlab uses Chrome's debugger API and the Chrome DevTools Protocol (CDP) to emulate a device on the tab you are already looking at.
 
 ```
 Side panel (React)  ->  Service worker  ->  chrome.debugger  ->  CDP  ->  your real Chrome tab
 ```
 
-Everything runs locally. No backend, no analytics, no remote code. See [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
+Your site stays a normal top-level page, so cookies, sign-in sessions, `localhost`, staging sites and pages that forbid iframes (`X-Frame-Options`, CSP `frame-ancestors`) all work. Foldlab never embeds, proxies or rewrites your site.
 
-## Install (load unpacked)
+It is a **simulation, not real hardware**. Pages are always rendered by Chrome, including on iPhone and iPad profiles.
 
-Requires Chrome 120+ (side panel). Version 0.5.0. Foldable posture/segment emulation additionally needs a Chrome that supports `devicePosture` / `displayFeature` in `Emulation.setDeviceMetricsOverride`; Foldlab detects this at runtime and disables what is unavailable.
+## Features
+
+| Feature         | What you get                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------- |
+| Device library  | 95 built-in profiles (88 real products, 7 generic), plus your own custom devices            |
+| Breakpoint tags | One tap for popular **Mobile**, **Fold**, **Tab** and **Desktop** screens                   |
+| Fold states     | Unfolded, half-folded and folded, in portrait or landscape                                  |
+| Zoom            | Fit, 100%, 75%, 50% or custom                                                               |
+| Layout audit    | Finds likely layout problems, including content under a hinge                               |
+| Screenshots     | Viewport, full page or fold states; PNG, JPEG or WebP; gallery, ZIP download and comparison |
+| Guide           | A plain-language explanation of every control, at the bottom of the panel                   |
+
+## Installation
+
+You need [Node.js](https://nodejs.org) and Chrome 120 or newer.
+
+1. Get the code:
 
 ```bash
-npm install
-npm run build
+git clone https://github.com/samsher2578/Foldlab.git
 ```
 
-1. Open `chrome://extensions`, enable **Developer mode**.
-2. Click **Load unpacked** and choose the `dist/` folder.
-3. Pin Foldlab and click its icon to open the side panel.
+2. Install the libraries and build the extension:
 
-Or install the packaged build: `npm run package` writes `release/foldlab-<version>.zip` (the format the Chrome Web Store expects).
+```bash
+cd Foldlab && npm install && npm run build
+```
 
-## Use
+3. Open `chrome://extensions` and turn on **Developer mode**.
+4. Click **Load unpacked** and choose the `dist/` folder.
+5. Pin Foldlab, then click its icon to open the side panel.
 
-1. Open the website in a normal tab (use Chrome's own address bar and reload button).
-2. Tap a breakpoint tag (**Mobile / Fold / Tab / Desktop**) for popular devices, or open the **device picker** (search `Fold7`, `Z Flip 7`, `Duo`, `pixel pro fold`…; filter by Released / Custom / Conceptual / Book / Flip / Dual-screen / Tri-fold / ★ Favorites; recents on top; newest first).
-3. Press **Start**. Chrome shows its "started debugging this browser" bar; this is required by the debugger API (info icon in the panel explains it).
-4. Use **Unfolded / Half-folded / Folded**, **Portrait / Landscape** (or the rotate button) and the **viewing mode**: Fit (default), 100%, 75%, 50% or custom. Zoom is visual only: the page still sees the full CSS viewport and DPR.
-5. Foldlab **never resizes or moves your browser window** unless you ask: an optional "Fit window" mode lives under **Advanced emulation → Browser window** (off by default; the original size/position come back on Stop; fullscreen windows are left alone). See "Placement" below.
-6. Advanced emulation: touch, user agent, custom size/DPR, auto-reload, device details, custom devices. Then Layout audit, Screenshots and Help.
-7. **Stop** (or close the tab, or press Chrome's Cancel on the bar) clears every override and detaches.
+To update later, pull the new code, run `npm run build` again and click reload on Foldlab in `chrome://extensions`. See [docs/UPDATING.md](docs/UPDATING.md) to keep your settings.
 
-Switching device, fold state or orientation re-applies metrics only; **the page is not reloaded** and keeps its state. When the user-agent class differs from what the page loaded with, a one-line **Reload** hint appears (it clears after a load and does not return when you merely switch devices). Auto-reload is opt-in.
+`npm run package` writes `release/foldlab-<version>.zip`, the format the Chrome Web Store expects. Foldlab has not been published there.
 
-### Placement: why the page is not centered
+## Quick start
 
-Chrome anchors the emulated view at the top-left of the tab and gives extensions no way to move it; DevTools can center only because it is privileged. Foldlab never fakes it with injected margins or transforms. Instead: **Fit** scales to the real browser area (measured from the side panel's geometry, re-fitted on window/panel resize); wide and landscape devices therefore fill the width; the optional, opt-in **Fit window** shrinks the window to the page and centers it on the screen, limited by Chrome's minimum window width with the side panel docked, and it never leaves fullscreen. Details and experiments: [docs/CENTERING.md](docs/CENTERING.md).
+1. **Open a website** in a normal Chrome tab.
+2. **Pick a screen**: tap a breakpoint tag or open the device list.
+3. **Press Start.** The page now behaves as if it is on that screen.
+4. **Press Stop.** The tab goes back to normal.
 
-### Keyboard shortcuts (change at `chrome://extensions/shortcuts`)
+Chrome shows a "started debugging this browser" bar while Foldlab is running. This is required by Chrome's debugger API.
+
+## Using Foldlab
+
+### Choosing a device
+
+- **Breakpoint tags** show a few popular devices for each screen type.
+- **The device list** can be searched (`Fold7`, `Z Flip 7`, `Duo`, `pixel pro fold`) and filtered by type, release status or favorites.
+- **Custom devices** let you save any screen size and pixel ratio.
+
+### Controls
+
+| Control                         | What it does                                                            |
+| ------------------------------- | ----------------------------------------------------------------------- |
+| Unfolded / Half-folded / Folded | Switches between the open and closed screen (foldable devices only)     |
+| Portrait / Landscape            | Turns the device                                                        |
+| Fit, 100%, 75%, 50%, Custom     | Changes visual zoom only; the page still sees the full screen size      |
+| Reset                           | Restores the device's default settings                                  |
+| Advanced emulation              | Touch, user agent, custom width, height and pixel ratio, browser window |
+
+Changing device, fold state or orientation does not reload the page. If the new device needs a different user agent, a **Reload** hint appears.
+
+### Keyboard shortcuts
+
+Change them at `chrome://extensions/shortcuts`.
 
 | Default     | Action                                                            |
 | ----------- | ----------------------------------------------------------------- |
@@ -49,19 +109,13 @@ Chrome anchors the emulated view at the top-left of the tab and gives extensions
 | Alt+Shift+G | Cycle unfolded / half-folded / folded                             |
 | Alt+Shift+R | Rotate                                                            |
 
-### Screenshots
+### Why the page is not centered
 
-Open **Screenshots**, choose what to capture and how big to export it, then **Take screenshot**:
+Chrome places the simulated screen at the top-left of the tab and gives extensions no way to move it. **Fit** scales it to the space available. If you want the window shaped around the page, turn on **Advanced emulation → Browser window** (off by default; your window is restored on Stop). Details: [docs/CENTERING.md](docs/CENTERING.md).
 
-- **Capture**: current viewport, unfolded, folded, both folded and unfolded, or full page (scrolls the page once to load lazy content, restores your scroll position, and flags a truncated result for very long pages).
-- **Export size**: 1× (CSS viewport size, the default), 2×, Native (the simulated device pixel ratio) or Custom (a width in px or a scale). The output size and an estimated file size are shown before you capture; an output larger than the captured pixels is flagged **Upscaled** (it enlarges the image but adds no detail).
-- **Format**: PNG, JPEG or WebP (quality slider).
+## Fold states
 
-Foldlab captures once at the device's native resolution and resamples locally; it never changes the simulated viewport or DPR to hit a size. Screenshots contain the page content only. They stay in the panel's memory (limit: 12 items / 192 MB; oldest are removed with a notice) and are never uploaded. Each card offers Preview (zoom, fit, actual size), Download, Copy, Delete, **Set as baseline** and **Set as comparison**; tick several cards to download a ZIP. The comparison view offers side-by-side, slider, overlay and (for equal-size captures) a difference view, which shows a visual difference only, not a confirmed defect.
-
-## What "half-folded" and "posture" mean here
-
-Chrome's CSS `device-posture` media feature only has two values: `continuous` and `folded`. Foldlab maps:
+Chrome only knows two postures, `continuous` and `folded`. Foldlab maps device states to them like this:
 
 | State                                    | Display                  | Browser posture | Viewport segments                                      |
 | ---------------------------------------- | ------------------------ | --------------- | ------------------------------------------------------ |
@@ -70,43 +124,114 @@ Chrome's CSS `device-posture` media feature only has two values: `continuous` an
 | Half-folded                              | main                     | `folded`        | 2, split at the fold line (no gap for flexible panels) |
 | Folded / closed                          | cover (or single screen) | `continuous`    | 1                                                      |
 
-The **device diagram** in the panel is a schematic of proportions, hinge and segments. It is **not** a rendering of your site (that happens in the real tab) and it is not a physical folding animation. Real-world hinge angles, tent/tabletop sub-postures, crease distortion and OEM UI are **not** simulated.
+Posture and viewport-segment emulation depend on your Chrome version. Foldlab detects what is supported and disables the rest. The device diagram in the panel is a schematic; your site is shown in the real tab.
 
 ## Layout audit
 
-Findings are labelled **measured** (geometry/computed-style facts at the current scroll position) or **heuristic** (patterns that may or may not be a problem). Checks: horizontal overflow, elements outside the viewport, fixed `min-width`, clipped text, small touch targets (WCAG 2.2 SC 2.5.8, 24 px), large fixed bars, controls/text under a hinge gap (error/warning) or fold line (info/warning), folded-vs-unfolded differences, and optional Webflow diagnostics (navbar collapse, grid columns). Off-canvas menus, intentional scroll containers, hidden and screen-reader-only content are excluded. Highlights are a removable, non-interactive overlay; your site's source is never modified. Reports download as Markdown or JSON, locally.
+![Layout audit findings next to a simulated dual-screen page](docs/store/store-2-layout-audit.png)
 
-> Chrome's mobile emulation **expands the layout viewport** when content overflows, so `window.innerWidth` can exceed the simulated width on overflowing pages. The audit therefore measures against the _simulated_ viewport, and reports both numbers.
+The audit checks for horizontal overflow, elements outside the screen, fixed minimum widths, clipped text, small touch targets (WCAG 2.2, 24 px), large fixed bars, content under a hinge or fold line, differences between folded and unfolded, and optional Webflow checks.
 
-## Development
+- Findings are marked **measured** (a fact about the page) or **heuristic** (check it yourself).
+- You can highlight an element on the page or copy its CSS selector.
+- Reports download as Markdown or JSON.
+- Your site's source is never modified.
 
-| Command                                 | Purpose                                                                                                          |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                           | Rebuild `dist/` on change (reload the extension in `chrome://extensions`)                                        |
-| `npm run build`                         | Typecheck + production build into `dist/`                                                                        |
-| `npm run package`                       | Build + `release/foldlab-<version>.zip`                                                                          |
-| `npm test`                              | Unit + integration tests (Vitest, simulated CDP)                                                                 |
-| `npm run test:e2e`                      | Build, then Playwright end-to-end tests against the built extension in real Chromium with real `chrome.debugger` |
-| `npm run lint` / `npm run format:check` | ESLint / Prettier                                                                                                |
-| `npm run test:all`                      | Typecheck, lint, unit/integration, e2e                                                                           |
-| `node tests/compat/run.mjs`             | Real-world site compatibility run (needs network; writes `docs/compat-results.json`)                             |
+The audit measures against the simulated screen width. On pages that overflow, `window.innerWidth` can be larger than that, so the report shows both.
 
-Playwright needs a Chromium that still honours `--load-extension` (branded Chrome 137+ removed it): run `npx playwright install chromium` once.
+## Screenshots
 
-See [CLAUDE.md](CLAUDE.md) for architecture and rules, [DECISIONS.md](DECISIONS.md) for the reasoning, [TESTING_REGISTER.md](TESTING_REGISTER.md) for results, [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for the website matrix.
+![Screenshot export options and side-by-side comparison](docs/store/store-3-screenshots.png)
+
+| Option      | Choices                                                                   |
+| ----------- | ------------------------------------------------------------------------- |
+| Capture     | Current screen, full page, folded, unfolded, or both folded and unfolded  |
+| Export size | 1× (default), 2×, native pixel ratio, or a custom width or scale          |
+| Format      | PNG, JPEG or WebP                                                         |
+| Compare     | Side by side, slider, overlay, or pixel difference for equal-sized images |
+
+Images larger than the captured pixels are marked **Upscaled**. Screenshots are kept only while the panel is open (up to 12 images or 192 MB), so download the ones you want to keep.
+
+## Privacy and permissions
+
+No backend, no analytics, no remote code. Nothing is uploaded. See [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
+
+| Permission  | Why it is needed                                     |
+| ----------- | ---------------------------------------------------- |
+| `debugger`  | Simulates the device, takes screenshots, runs audits |
+| `sidePanel` | Shows the controls beside the page                   |
+| `storage`   | Saves your settings and running sessions             |
+| `tabs`      | Knows which tab is active and reloads it when asked  |
+
+There are no host permissions and no content scripts. Full reasoning: [PERMISSIONS.md](PERMISSIONS.md).
 
 ## Troubleshooting
 
-| Symptom                                                        | Cause / fix                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Start is disabled; "Chrome does not allow debugging this page" | `chrome://`, Web Store, extension pages and `file://` cannot be debugged. Open an http(s) page with Chrome's address bar.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| "Another debugger is already attached"                         | Another extension or a DevTools client holds the tab exclusively. Close it and press Start again.                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Banner "started debugging this browser"                        | Chrome's own notice (not Foldlab's); an extension cannot hide it. Click the **×** on the bar to dismiss it for that tab (debugging continues; then select **Fit** again to re-measure). To hide it for good, double-click `scripts/open-chrome-without-debug-bar.command` (it asks first, quits Chrome, and reopens it with Chrome's `--silent-debugger-extension-api` switch). Caveat: the switch hides the notice for **every** extension that uses the debugger, so use it only with extensions you trust; opening Chrome normally brings the notice back. |
-| Mobile site not served                                         | Reload once after Start so requests carry the mobile user agent.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Posture/segment CSS not reacting                               | Only the visible tab evaluates `device-posture`; switch to the tab. Half-folded is disabled if your Chrome rejects posture emulation (the panel says so).                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Page looks smaller than the device                             | "Fit to tab" scales the emulated viewport down to fit your window (the page still sees full device CSS pixels). Untick it for 1:1.                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| DevTools device mode conflicts                                 | DevTools and Foldlab share the tab's emulation state; the last writer wins and Stop clears device overrides. Don't use both at once.                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Problem                                | What to do                                                                                                         |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Start is disabled                      | Chrome's own pages, the Web Store, extension pages and `file://` cannot be tested. Open an `http` or `https` page. |
+| "Another debugger is already attached" | Close the other extension or debugging tool using the tab, then press Start again.                                 |
+| The mobile site does not appear        | Reload the page once after pressing Start.                                                                         |
+| Fold or posture CSS does not react     | Make sure the tab is visible. Half-folded is disabled if your Chrome does not support it.                          |
+| The page looks smaller than expected   | You are on **Fit**. Choose **100%** for actual size.                                                               |
+| Empty space beside the page            | Chrome fills the unused part of the tab. It is not part of your site.                                              |
+| Odd results with DevTools open         | DevTools device mode and Foldlab share settings. Use one at a time.                                                |
 
-## Known limitations
+### Hiding Chrome's debugging bar
 
-See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md). Permissions: [PERMISSIONS.md](PERMISSIONS.md). Store status: [STORE_READINESS.md](STORE_READINESS.md). Updating without losing settings: [docs/UPDATING.md](docs/UPDATING.md). Device list and sources: [docs/DEVICE_INVENTORY.md](docs/DEVICE_INVENTORY.md).
+An extension cannot hide this bar. You can close it with **×** (debugging continues; select **Fit** again). To keep it hidden, double-click `scripts/open-chrome-without-debug-bar.command` on macOS. It asks first, then reopens Chrome with `--silent-debugger-extension-api`. This hides the notice for **every** extension that uses the debugger, so use it only if you trust all of them.
+
+## Limitations
+
+- Hinge angle, tent and tabletop modes, the screen crease and manufacturer interfaces are not simulated.
+- Tri-fold devices are only partly supported.
+- 49 of the 95 profiles use estimated values. Sources are listed in [docs/DEVICE_INVENTORY.md](docs/DEVICE_INVENTORY.md).
+- Very long pages are cut off in full-page screenshots.
+
+Full list: [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+
+## Development
+
+| Command                                 | Purpose                                                             |
+| --------------------------------------- | ------------------------------------------------------------------- |
+| `npm run dev`                           | Rebuild `dist/` on change (then reload the extension)               |
+| `npm run build`                         | Typecheck and production build into `dist/`                         |
+| `npm run package`                       | Build and write `release/foldlab-<version>.zip`                     |
+| `npm test`                              | Unit and integration tests (Vitest, simulated CDP)                  |
+| `npm run test:e2e`                      | Build, then Playwright tests against the extension in real Chromium |
+| `npm run lint` / `npm run format:check` | ESLint / Prettier                                                   |
+| `npm run test:all`                      | Typecheck, lint, unit, integration and end-to-end tests             |
+| `node tests/compat/run.mjs`             | Compatibility run on real websites (needs network)                  |
+
+Before the first end-to-end run, install Playwright's Chromium once (branded Chrome 137+ no longer loads unpacked extensions from the command line):
+
+```bash
+npx playwright install chromium
+```
+
+### Project layout
+
+| Folder            | Contents                                |
+| ----------------- | --------------------------------------- |
+| `src/sidepanel`   | The panel interface                     |
+| `src/components`  | Interface building blocks               |
+| `src/background`  | Service worker and message validation   |
+| `src/emulation`   | Device emulation and session handling   |
+| `src/devices`     | Device data, search and validation      |
+| `src/audit`       | Layout audit                            |
+| `src/screenshots` | Capture, export, gallery and comparison |
+| `tests`           | Unit, integration and end-to-end tests  |
+
+## Documentation
+
+| File                                               | About                              |
+| -------------------------------------------------- | ---------------------------------- |
+| [CHANGELOG.md](CHANGELOG.md)                       | What changed in each version       |
+| [CLAUDE.md](CLAUDE.md)                             | Architecture and development rules |
+| [DECISIONS.md](DECISIONS.md)                       | Why things are built this way      |
+| [TESTING_REGISTER.md](TESTING_REGISTER.md)         | Test results                       |
+| [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)     | Website compatibility results      |
+| [docs/DEVICE_DATA.md](docs/DEVICE_DATA.md)         | How device data is recorded        |
+| [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) | Security review                    |
+| [STORE_READINESS.md](STORE_READINESS.md)           | Chrome Web Store status            |
+| [LICENSE_AUDIT.md](LICENSE_AUDIT.md)               | Third-party licences               |
