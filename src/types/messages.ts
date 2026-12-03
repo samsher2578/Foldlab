@@ -66,7 +66,6 @@ export type Request =
   | { type: 'update'; tabId: number; patch: ConfigPatch; customProfile?: DeviceProfile }
   | { type: 'stop'; tabId: number }
   | { type: 'reload'; tabId: number; bypassCache?: boolean }
-  | { type: 'navigate'; tabId: number; url: string }
   | { type: 'screenshot'; tabId: number; mode: ScreenshotMode }
   | { type: 'audit'; tabId: number; options: AuditOptions }
   | { type: 'auditCompare'; tabId: number; options: AuditOptions }
@@ -96,7 +95,6 @@ export interface ResponseMap {
   restoreWindow: null;
   stop: { warnings: string[] };
   reload: null;
-  navigate: null;
   screenshot: ScreenshotResult[];
   audit: AuditResult;
   auditCompare: { unfolded: AuditResult; folded: AuditResult };

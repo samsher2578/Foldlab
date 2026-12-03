@@ -71,12 +71,14 @@ export async function captureViewport(
 ): Promise<ScreenshotResult> {
   const r = rec.resolved;
   if (!r) throw new Error('No resolved emulation for this session.');
-  const res = await engine.send<{ data: string }>(rec.tabId, 'Page.captureScreenshot', {
-    format: 'png',
-    fromSurface: true,
-    captureBeyondViewport: false,
-    clip: { x: 0, y: 0, width: r.width, height: r.height, scale: 1 },
-  });
+  const res = await engine.atUnitScale(rec, () =>
+    engine.send<{ data: string }>(rec.tabId, 'Page.captureScreenshot', {
+      format: 'png',
+      fromSurface: true,
+      captureBeyondViewport: false,
+      clip: { x: 0, y: 0, width: r.width, height: r.height, scale: 1 },
+    }),
+  );
   const size = pngSize(res.data) ?? {
     width: Math.round(r.width * r.dpr),
     height: Math.round(r.height * r.dpr),
@@ -144,12 +146,14 @@ export async function captureFullPage(
     // 3. capture
     const maxCss = maxFullPageCssHeight(r.dpr);
     const useH = Math.min(docH, maxCss);
-    const res = await engine.send<{ data: string }>(tabId, 'Page.captureScreenshot', {
-      format: 'png',
-      fromSurface: true,
-      captureBeyondViewport: true,
-      clip: { x: 0, y: 0, width: r.width, height: useH, scale: 1 },
-    });
+    const res = await engine.atUnitScale(rec, () =>
+      engine.send<{ data: string }>(tabId, 'Page.captureScreenshot', {
+        format: 'png',
+        fromSurface: true,
+        captureBeyondViewport: true,
+        clip: { x: 0, y: 0, width: r.width, height: useH, scale: 1 },
+      }),
+    );
     const size = pngSize(res.data) ?? {
       width: Math.round(r.width * r.dpr),
       height: Math.round(useH * r.dpr),

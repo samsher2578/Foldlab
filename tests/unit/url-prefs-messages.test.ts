@@ -2,36 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { parseRequest } from '@/background/validate';
 import { normalizeError, FoldlabError } from '@/emulation/errors';
 import { DEFAULT_PREFS, pushRecent, sanitizePreferences, toggleFavorite } from '@/storage/preferences';
-import { describeRestriction, isRestrictedUrl, normalizeUserUrl } from '@/utils/url';
+import { describeRestriction, isRestrictedUrl } from '@/utils/url';
 import { getBuiltInDevice } from '@/devices/profiles';
 
-describe('URL validation', () => {
-  it('normalises hosts, defaulting to https and to http for local addresses', () => {
-    expect(normalizeUserUrl('example.com')).toEqual({ ok: true, url: 'https://example.com/' });
-    expect(normalizeUserUrl('localhost:3000/app')).toEqual({ ok: true, url: 'http://localhost:3000/app' });
-    expect(normalizeUserUrl('192.168.1.5:8080')).toEqual({ ok: true, url: 'http://192.168.1.5:8080/' });
-    expect(normalizeUserUrl('  https://www.wikipedia.org  ')).toEqual({
-      ok: true,
-      url: 'https://www.wikipedia.org/',
-    });
-    expect(normalizeUserUrl('example.com:8443/x')).toMatchObject({ ok: true });
-  });
-  it('rejects dangerous or invalid input', () => {
-    for (const bad of [
-      '',
-      '   ',
-      'javascript:alert(1)',
-      'data:text/html,hi',
-      'file:///etc/passwd',
-      'chrome://settings',
-      'not a url',
-      'ftp://x.com',
-      'http://',
-      'foo',
-    ]) {
-      expect(normalizeUserUrl(bad).ok, bad).toBe(false);
-    }
-  });
+describe('restricted pages', () => {
   it('flags restricted pages with an explanation', () => {
     for (const u of [
       'chrome://version',
@@ -131,8 +105,7 @@ describe('message validation', () => {
       { type: 'update', tabId: 1, patch: { __proto__: null, evil: 1 } },
       { type: 'update', tabId: 1, patch: { fold: 'bad' } },
       { type: 'update', tabId: 1, patch: { customViewport: { width: 1e9, height: 1 } } },
-      { type: 'navigate', tabId: 1, url: 5 },
-      { type: 'navigate', tabId: 1, url: 'x'.repeat(5000) },
+      { type: 'navigate', tabId: 1, url: 'https://example.com/' },
       { type: 'screenshot', tabId: 1, mode: 'full' },
       { type: 'highlight', tabId: 1, items: [{ id: 'a', severity: 'error' }] },
       { type: 'start', tabId: 1, config, customProfile: { custom: false } },

@@ -24,12 +24,6 @@ export const IconRotate = () => (
     <path d="M13 2.5v3h-3" />
   </Svg>
 );
-export const IconReload = () => (
-  <Svg>
-    <path d="M13 8a5 5 0 1 1-1.5-3.6" />
-    <path d="M13.5 2.5v3.2h-3.2" />
-  </Svg>
-);
 export const IconInfo = () => (
   <Svg>
     <circle cx="8" cy="8" r="6" />

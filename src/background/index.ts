@@ -49,9 +49,6 @@ const browser: BrowserPort = {
   async reload(tabId, bypassCache) {
     await chrome.tabs.reload(tabId, { bypassCache });
   },
-  async navigate(tabId, url) {
-    await chrome.tabs.update(tabId, { url });
-  },
   async getWindow(windowId) {
     try {
       const w = await chrome.windows.get(windowId);

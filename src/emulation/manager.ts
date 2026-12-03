@@ -308,7 +308,7 @@ export class SessionManager {
     }
   }
 
-  /** Back-compat alias used by reload/navigate handlers. */
+  /** Back-compat alias used by the reload handler. */
   markReloaded(tabId: number): Promise<void> {
     return this.markPageLoaded(tabId);
   }

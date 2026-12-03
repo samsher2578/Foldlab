@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Removed:** the website address row (URL box, Go and reload buttons) from the panel; Chrome's own address bar does the same. The unused navigation request was removed from the worker. The "Reload" button in the user-agent hint stays.
+- **Fixed:** a screenshot could come out with the page shrunk into the top-left of the image, leaving empty space on the right and bottom (reported on iPhone Duo portrait with Fit below 100%). The visual zoom is now set to 100% for the moment of the capture and restored afterwards; the page flashes briefly. The simulated viewport and DPR are unchanged. The fault was not reproducible in headless or automated headed Chrome, so the fix needs confirmation in the reporting browser.
+
 ## 0.3.0 — Screenshot export, gallery and comparison, store preparation (2026-12-02)
 
 Incremental update. Native CDP rendering, device profiles, preferences and the permission set (`debugger`, `sidePanel`, `storage`, `tabs`) are unchanged.

@@ -250,7 +250,7 @@ test.describe('preferences, errors, lifecycle', () => {
     await expect(panel.getByTestId('custom-errors')).toContainText('CSS size');
   });
 
-  test('restricted pages disable Start with an explanation; invalid URL and viewport inputs show errors', async ({
+  test('restricted pages disable Start with an explanation; invalid viewport inputs show errors', async ({
     h,
   }) => {
     const { tabId } = await h.openSite(`${h.server.origin}/basic.html`);
@@ -261,12 +261,7 @@ test.describe('preferences, errors, lifecycle', () => {
     await expect(panel2.getByTestId('restricted-banner')).toBeVisible();
     await expect(panel2.getByTestId('start')).toBeDisabled();
 
-    await panel.getByTestId('url-input').fill('javascript:alert(1)');
-    await panel.getByTestId('url-go').click();
-    await expect(panel.getByTestId('error-banner')).toContainText('Only http and https');
-    await panel.getByTestId('url-input').fill('not a url');
-    await panel.getByTestId('url-go').click();
-    await expect(panel.getByTestId('error-banner')).toContainText('spaces');
+    await expect(panel.getByTestId('url-input')).toHaveCount(0); // no address bar in the panel
 
     await panel.getByTestId('start').click();
     await expect(panel.getByTestId('status')).toContainText('Simulating');
@@ -275,21 +270,6 @@ test.describe('preferences, errors, lifecycle', () => {
     await panel.getByTestId('vp-h').fill('50');
     await panel.getByTestId('vp-apply').click();
     await expect(panel.getByTestId('vp-error')).toContainText('between 100 and 4000');
-    await panel.getByTestId('stop').click();
-  });
-
-  test('URL navigation from the panel works and keeps the simulation', async ({ h }) => {
-    const { page, panel } = await startOn(
-      h,
-      `${h.server.origin}/basic.html`,
-      'fold5',
-      'samsung-galaxy-z-fold5',
-    );
-    await panel.getByTestId('url-input').fill(`${h.server.origin.replace('http://', '')}/basic.html?nav=1`);
-    await panel.getByTestId('url-go').click();
-    await expect.poll(async () => page.url()).toContain('nav=1');
-    await page.waitForLoadState();
-    expect((await dims(page)).w).toBe(690);
     await panel.getByTestId('stop').click();
   });
 

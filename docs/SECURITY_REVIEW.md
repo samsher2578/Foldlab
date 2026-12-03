@@ -8,7 +8,7 @@ Method: manual review of all of `src/`, an automated scan for risky APIs, `npm a
 - No `eval`, `new Function`, `innerHTML`, `dangerouslySetInnerHTML` in extension pages; no network APIs (the one `fetch` on a `data:` URL was replaced by local decoding). No external URLs are loaded by code.
 - Permissions minimal (`debugger`, `sidePanel`, `storage`, `tabs`; no host permissions/content scripts), each justified in PERMISSIONS.md.
 - Messages: only the extension's own pages are answered (`sender.id` + URL prefix); `parseRequest` strictly validates (integer tab ids, enums, rejects unknown keys, clamps sizes); untrusted stored data goes through `sanitizePreferences`; `validateDeviceProfile` never throws on hostile input.
-- URLs: only http(s) accepted for navigation; restricted/Web Store/`chrome://`/`file://` rejected at start, navigate and on tab URL change.
+- URLs: the extension has no navigation request; restricted/Web Store/`chrome://`/`file://` pages are rejected at start and on tab URL change.
 - Wrong-tab / duplicate-session protection: explicit tab ids, per-tab queue, idempotent start, verified ownership on rehydration.
 - Privacy: no credentials, cookies, page storage or history read; audit results and screenshots stay in memory and are only written when the user clicks download.
 - `npm audit`: 0 vulnerabilities. No secrets in the repository.

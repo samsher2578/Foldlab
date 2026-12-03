@@ -13,13 +13,12 @@ import type {
   TargetInfo,
   ScreenshotResult,
 } from '@/types/messages';
-import { describeRestriction, isRestrictedUrl, normalizeUserUrl } from '@/utils/url';
+import { isRestrictedUrl } from '@/utils/url';
 
 export interface BrowserPort {
   get(tabId: number): Promise<TabInfo | null>;
   activeTab(): Promise<TabInfo | null>;
   reload(tabId: number, bypassCache: boolean): Promise<void>;
-  navigate(tabId: number, url: string): Promise<void>;
   getWindow(windowId: number): Promise<BrowserWindow | null>;
   updateWindow(
     windowId: number,
@@ -199,17 +198,6 @@ export function createHandler(manager: SessionManager, browser: BrowserPort) {
       }
       case 'reload': {
         await browser.reload(req.tabId, req.bypassCache === true);
-        await manager.markReloaded(req.tabId);
-        return null;
-      }
-      case 'navigate': {
-        const check = normalizeUserUrl(req.url);
-        if (!check.ok) throw new FoldlabError('invalid-url', check.reason);
-        if (isRestrictedUrl(check.url))
-          throw new FoldlabError('restricted-page', describeRestriction(check.url));
-        const tab = await browser.get(req.tabId);
-        if (!tab) throw new FoldlabError('no-tab', 'That tab no longer exists.');
-        await browser.navigate(req.tabId, check.url);
         await manager.markReloaded(req.tabId);
         return null;
       }

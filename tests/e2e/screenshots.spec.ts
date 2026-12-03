@@ -274,3 +274,57 @@ test.describe('screenshot export', () => {
     await expect(panel.getByTestId('info-banner')).toHaveCount(0);
   });
 });
+
+test.describe('visual zoom does not leak into captures', () => {
+  test('the page fills the whole capture at Fit, 50% and 150% zoom while the website tab is visible', async ({
+    h,
+  }) => {
+    const { page, panel, tabId } = await start(h, '/basic.html', 'iphone duo', 'apple-iphone-duo');
+    await panel.getByTestId('rotate').click(); // portrait: 626x890 CSS @3
+    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(626);
+    // red fills the viewport, blue marks its bottom-right corner
+    await page.evaluate(() => {
+      document.body.innerHTML =
+        '<div style="position:fixed;inset:0;background:#f00"></div>' +
+        '<div style="position:fixed;right:0;bottom:0;width:20px;height:20px;background:#00f"></div>';
+    });
+    for (const zoom of ['fit', '0.5', '1.5']) {
+      await panel.bringToFront();
+      if (zoom === '1.5') {
+        await panel.locator('[data-testid="zoom-seg"] [data-value="custom"]').click();
+        await panel.getByTestId('zoom-custom').fill('150');
+        await panel.getByTestId('zoom-custom').press('Enter');
+      } else await panel.locator(`[data-testid="zoom-seg"] [data-value="${zoom}"]`).click();
+      await page.waitForTimeout(800);
+      for (const mode of ['current', 'full-page']) {
+        // As in real use with the docked side panel: the website tab is the visible one while capturing.
+        await page.bringToFront();
+        const px = await panel.evaluate(
+          async ([id, m]) => {
+            const res = await chrome.runtime.sendMessage({ type: 'screenshot', tabId: id, mode: m });
+            const shot = res.data?.[0];
+            if (!shot) return { error: JSON.stringify(res).slice(0, 300) };
+            const bin = Uint8Array.from(atob(shot.png), (c) => c.charCodeAt(0));
+            const bmp = await createImageBitmap(new Blob([bin], { type: 'image/png' }));
+            const ctx = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d')!;
+            ctx.drawImage(bmp, 0, 0);
+            const at = (x: number, y: number) => [...ctx.getImageData(x, y, 1, 1).data.slice(0, 3)].join(',');
+            return {
+              size: `${bmp.width}x${bmp.height}`,
+              corner: at(bmp.width - 10, bmp.height - 10),
+              inside: at(bmp.width - 90, bmp.height - 90),
+              middle: at(bmp.width >> 1, bmp.height >> 1),
+            };
+          },
+          [tabId, mode] as const,
+        );
+        expect.soft(px, `zoom ${zoom}, ${mode}`).toEqual({
+          size: '1878x2670',
+          corner: '0,0,255',
+          inside: '255,0,0',
+          middle: '255,0,0',
+        });
+      }
+    }
+  });
+});

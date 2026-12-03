@@ -176,10 +176,6 @@ export function parseRequest(msg: unknown): Request | null {
       return isTabId(msg.tabId)
         ? { type: 'reload', tabId: msg.tabId, bypassCache: msg.bypassCache === true }
         : null;
-    case 'navigate':
-      return isTabId(msg.tabId) && typeof msg.url === 'string' && msg.url.length <= 2048
-        ? { type: 'navigate', tabId: msg.tabId, url: msg.url }
-        : null;
     case 'screenshot':
       return isTabId(msg.tabId) &&
         ['current', 'folded', 'unfolded', 'full-page', 'both'].includes(msg.mode as string)

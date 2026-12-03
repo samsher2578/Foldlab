@@ -44,7 +44,6 @@ beforeEach(() => {
     get: (id) => tabs.get(id),
     activeTab: () => tabs.get(1),
     reload: async () => undefined,
-    navigate: async () => undefined,
     getWindow: async () => ({ ...win }),
     updateWindow: async (_id, b) => {
       updates.push(b);

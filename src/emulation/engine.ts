@@ -222,6 +222,32 @@ export class EmulationEngine {
     return true;
   }
 
+  /**
+   * Run `fn` (a screenshot) with the visual scale at 1, then put the previous scale back. In some real Chrome
+   * windows the Fit/zoom scale is painted into the captured image (page shrunk into a corner of a full-size
+   * canvas). Scale never affects the CSS viewport or DPR, so only the on-screen size changes during the capture.
+   */
+  async atUnitScale<T>(record: SessionRecord, fn: () => Promise<T>): Promise<T> {
+    const resolved = record.resolved;
+    if (!resolved || record.scale === 1) return fn();
+    const metrics = (scale: number) =>
+      this.send(
+        record.tabId,
+        'Emulation.setDeviceMetricsOverride',
+        buildMetricsParams(resolved, {
+          scale,
+          includeFoldable: record.capabilities.foldable !== 'unsupported',
+        }),
+      );
+    await metrics(1);
+    try {
+      await this.settle(record.tabId);
+      return await fn();
+    } finally {
+      await metrics(record.scale);
+    }
+  }
+
   private async applyDedicated(tabId: number, r: ResolvedEmulation, caps: Capabilities): Promise<boolean> {
     try {
       await this.cdp.send(tabId, 'Emulation.setDevicePostureOverride', { posture: { type: r.posture } });

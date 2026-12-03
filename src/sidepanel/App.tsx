@@ -5,7 +5,7 @@ import { CustomDeviceForm } from '@/components/CustomDeviceForm';
 import { DeviceInfo } from '@/components/DeviceInfo';
 import { DevicePicker } from '@/components/DevicePicker';
 import { DevicePreview } from '@/components/DevicePreview';
-import { IconFitWindow, IconInfo, IconReload, IconRotate } from '@/components/icons';
+import { IconFitWindow, IconInfo, IconRotate } from '@/components/icons';
 import { ScreenshotPanel, type CaptureDims } from '@/components/ScreenshotPanel';
 import { useGallery } from './useGallery';
 import { Onboarding, HelpSection } from '@/components/Onboarding';
@@ -56,8 +56,6 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [draftPatch, setDraftPatch] = useState<Partial<SimulationConfig>>({});
-  const [urlInput, setUrlInput] = useState('');
-  const urlDirty = useRef(false);
   const [vpW, setVpW] = useState('');
   const [vpH, setVpH] = useState('');
   const [vpDpr, setVpDpr] = useState('');
@@ -85,12 +83,6 @@ export function App() {
     if (prefs.theme === 'system') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', prefs.theme);
   }, [prefs.theme]);
-
-  // ---- URL box follows the active tab until the user edits it --------------------------------
-  const targetUrl = target?.url ?? '';
-  useEffect(() => {
-    if (!urlDirty.current) setUrlInput(targetUrl);
-  }, [targetUrl, tabId]);
 
   // ---- derived config -----------------------------------------------------------------------
   const devices = useMemo(() => allDevices(prefs.customDevices), [prefs.customDevices]);
@@ -228,11 +220,6 @@ export function App() {
     });
   }, [profile, change]);
 
-  const navigate = async () => {
-    if (tabId === null) return;
-    const ok = await run(() => call({ type: 'navigate', tabId, url: urlInput }));
-    if (ok === null) urlDirty.current = false;
-  };
   const reloadTab = useCallback(
     () => (tabId !== null ? run(() => call({ type: 'reload', tabId, bypassCache: false })) : undefined),
     [tabId, run],
@@ -569,47 +556,6 @@ export function App() {
           )}
           {!target && (
             <div className="empty">No browser tab found. Open a website in a normal Chrome window.</div>
-          )}
-          {target && (
-            <form
-              className="row nowrap"
-              onSubmit={(e) => {
-                e.preventDefault();
-                navigate();
-              }}
-            >
-              <label className="sr-only" htmlFor="url-input">
-                Website address
-              </label>
-              <input
-                id="url-input"
-                type="text"
-                className="grow"
-                value={urlInput}
-                title={target.title}
-                placeholder="https://example.com or localhost:3000"
-                spellCheck={false}
-                onChange={(e) => {
-                  urlDirty.current = true;
-                  setUrlInput(e.target.value);
-                }}
-                data-testid="url-input"
-              />
-              <button type="submit" className="btn" disabled={busy || !urlInput.trim()} data-testid="url-go">
-                Go
-              </button>
-              <button
-                type="button"
-                className="icon-btn bordered"
-                onClick={reloadTab}
-                disabled={busy}
-                data-testid="reload"
-                aria-label="Reload page"
-                title="Reload page"
-              >
-                <IconReload />
-              </button>
-            </form>
           )}
         </div>
 
