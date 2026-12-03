@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — Breakpoint tags, more devices (2026-12-03)
 
 - **Added:** breakpoint tags (Mobile / Fold / Tab / Desktop) where the address row was, with popular devices under the active tag. New single-screen profiles: 5 phones and 4 tablets (screen size and DPR from Playwright 1.65.2 device descriptors) and 4 generic desktop sizes. Desktop presets use no touch and a desktop user agent; tablets send tablet user agents; the fold switch is hidden for single-screen devices.
 - **Removed:** the website address row (URL box, Go and reload buttons) from the panel; Chrome's own address bar does the same. The unused navigation request was removed from the worker. The "Reload" button in the user-agent hint stays.

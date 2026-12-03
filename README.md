@@ -12,7 +12,7 @@ Everything runs locally. No backend, no analytics, no remote code. See [PRIVACY_
 
 ## Install (load unpacked)
 
-Requires Chrome 120+ (side panel). Version 0.3.0. Foldable posture/segment emulation additionally needs a Chrome that supports `devicePosture` / `displayFeature` in `Emulation.setDeviceMetricsOverride`; Foldlab detects this at runtime and disables what is unavailable.
+Requires Chrome 120+ (side panel). Version 0.4.0. Foldable posture/segment emulation additionally needs a Chrome that supports `devicePosture` / `displayFeature` in `Emulation.setDeviceMetricsOverride`; Foldlab detects this at runtime and disables what is unavailable.
 
 ```bash
 npm install

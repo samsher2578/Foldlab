@@ -52,6 +52,10 @@ Key invariants:
 
 `npm run build | test | test:e2e | lint | package` (see README). Always run `npm run test:all` before declaring work done. After editing audit code or the injected script, rebuild before e2e (tests load `dist/`).
 
+## Versioning
+
+Every change that reaches the user gets a new version (package.json, package-lock.json, public/manifest.json, tests/e2e/core.spec.ts, README, CHANGELOG), then `npm run package`.
+
 ## Testing notes
 
 - e2e launches Playwright Chromium (`channel: 'chromium'`) with `--load-extension=dist`; branded Chrome 137+ ignores that flag. Use `viewport: null` (Playwright's own viewport emulation shares the page's emulation state with the extension).
