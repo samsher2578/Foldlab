@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 — In-panel guide (2026-12-03)
+
+- **Added:** a **Guide** section after Settings that explains in plain language what each part of the panel does, and shows the installed version.
+
 ## 0.4.1 — Blank screenshots fixed (2026-12-03)
 
 - **Fixed:** viewport, folded, unfolded and "both" screenshots came out blank when the page was scrolled down: the capture always started at the top of the document instead of at the scroll position.

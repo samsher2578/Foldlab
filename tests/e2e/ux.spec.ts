@@ -72,3 +72,14 @@ test.describe('breakpoint tags', () => {
     await panel.getByTestId('stop').click();
   });
 });
+
+test.describe('guide', () => {
+  test('is the last section and explains the panel, with the installed version', async ({ h }) => {
+    const { tabId } = await h.openSite(`${h.server.origin}/basic.html`);
+    const panel = await h.openPanel(tabId);
+    await expect(panel.locator('details.section > summary').last()).toHaveText('Guide');
+    await openSection(panel, 'Guide');
+    await expect(panel.getByTestId('guide')).toContainText('Quick start');
+    await expect(panel.getByTestId('guide-version')).toHaveText('Foldlab version 0.5.0');
+  });
+});

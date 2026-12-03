@@ -4,6 +4,7 @@ import { AuditPanel, buildCompare, type AuditCompare } from '@/components/AuditP
 import { CustomDeviceForm } from '@/components/CustomDeviceForm';
 import { DeviceInfo } from '@/components/DeviceInfo';
 import { BreakpointBar } from '@/components/BreakpointBar';
+import { Guide } from '@/components/Guide';
 import { DevicePicker } from '@/components/DevicePicker';
 import { DevicePreview } from '@/components/DevicePreview';
 import { IconFitWindow, IconInfo, IconRotate } from '@/components/icons';
@@ -1019,6 +1020,10 @@ export function App() {
             Shortcuts: Alt+Shift+F start/stop · Alt+Shift+G cycle fold state · Alt+Shift+R rotate. Everything
             runs locally; nothing is sent anywhere.
           </div>
+        </Section>
+
+        <Section title="Guide" id="section-guide" defaultOpen={false}>
+          <Guide version={chrome.runtime.getManifest().version} />
         </Section>
       </main>
     </div>

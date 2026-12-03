@@ -403,8 +403,7 @@ test.describe('visual and accessibility QA', () => {
         await panel.emulateMedia({ colorScheme: theme });
         await panel.getByTestId('start').click();
         await expect(panel.getByTestId('status')).toContainText('Simulating');
-        for (const t of ['Layout audit', 'Screenshots', 'Settings'])
-          await panel.getByText(t, { exact: true }).click();
+        for (const t of ['Layout audit', 'Screenshots', 'Settings', 'Guide']) await openSection(panel, t);
         await panel.getByTestId('audit-run').click();
         await expect(panel.getByTestId('audit-summary')).toBeVisible();
         const overflow = await panel.evaluate(() => ({
