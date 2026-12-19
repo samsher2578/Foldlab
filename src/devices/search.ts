@@ -121,7 +121,13 @@ export const BREAKPOINTS: { id: Breakpoint; label: string }[] = [
 /** A few popular devices per tag, first = default. */
 export const POPULAR: Record<Breakpoint, string[]> = {
   mobile: ['apple-iphone-17', 'apple-iphone-17-pro-max', 'samsung-galaxy-s24', 'google-pixel-10'],
-  fold: ['samsung-galaxy-z-fold7', 'samsung-galaxy-z-flip7', 'google-pixel-9-pro-fold', 'apple-iphone-duo'],
+  fold: [
+    'samsung-galaxy-z-fold7',
+    'samsung-galaxy-z-fold8',
+    'samsung-galaxy-z-flip7',
+    'google-pixel-9-pro-fold',
+    'apple-iphone-duo',
+  ],
   tablet: ['apple-ipad-gen-11', 'apple-ipad-pro-11', 'samsung-galaxy-tab-s9'],
   desktop: ['desktop-1280x720', 'desktop-1366x768', 'desktop-1440x900', 'desktop-1920x1080'],
 };

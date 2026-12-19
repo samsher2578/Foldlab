@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 — Galaxy Z Fold8 quick button (2026-12-19)
+
+- **Added:** **Galaxy Z Fold8** to the popular devices under the **Fold** tag. The profile itself already existed; its screen size is still marked estimated.
+
 ## 0.5.0 — In-panel guide (2026-12-03)
 
 - **Added:** a **Guide** section after Settings that explains in plain language what each part of the panel does, and shows the installed version.

@@ -2,7 +2,7 @@
 
 Test your website on foldable phones, dual-screen devices, phones, tablets and desktop sizes **in a real Chrome tab**.
 
-**Version 0.5.0** · Chrome 120+ · Manifest V3 · Runs entirely on your computer
+**Version 0.5.1** · Chrome 120+ · Manifest V3 · Runs entirely on your computer
 
 ![Foldlab side panel next to a page simulated unfolded and folded](docs/store/store-1-fold-states.png)
 
