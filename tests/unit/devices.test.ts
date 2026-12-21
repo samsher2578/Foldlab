@@ -282,8 +282,21 @@ describe('added tablet profiles (0.8.0 to 0.10.0)', () => {
   });
 });
 
-describe('phone profiles added in 0.11.0', () => {
+describe('phone profiles added in 0.11.0 and 0.12.0', () => {
   const IDS = [
+    'nothing-phone-3',
+    'motorola-edge-70',
+    'motorola-edge-70-pro',
+    'vivo-x300-pro',
+    'realme-gt-7-pro',
+    'poco-f7-pro',
+    'honor-magic7-pro',
+    'honor-400-pro',
+    'huawei-pura-80-pro',
+    'huawei-pura-80',
+    'huawei-mate-80',
+    'sony-xperia-1-vii',
+    'asus-rog-phone-9-pro',
     'apple-iphone-17-pro',
     'apple-iphone-air',
     'apple-iphone-17e',

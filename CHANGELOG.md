@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.0 — Phones from other brands (2026-12-19)
+
+- **Added:** 13 phones under the **Mobile** tag: Nothing Phone (3); Motorola Edge 70 and Edge 70 Pro; vivo X300 Pro; Realme GT 7 Pro; POCO F7 Pro; Honor Magic7 Pro and Honor 400 Pro; Huawei Pura 80 Pro, Pura 80 and Mate 80; Sony Xperia 1 VII; ASUS ROG Phone 9 Pro. All are `estimated` and third-party (resolutions from GSMArena, PhoneArena and comparison pages read as search snippets; density estimated). The library now has 160 profiles.
+- **Not added:** OPPO Find X9 Pro, Redmi Note 14 Pro+, Nothing Phone (3a) Pro (sources disagree on the resolution), and OPPO Reno 14 Pro, vivo V60, Realme 15 Pro, Moto G86, Edge 60 Pro, Fairphone 6, Galaxy A56, Pixel 10a, iPhone 16e (no usable figures).
+
 ## 0.11.0 — Twelve more phones (2026-12-19)
 
 - **Added:** iPhone 17 Pro, iPhone Air, iPhone 17e; Galaxy S26, S26+, S26 Ultra, S26 FE and A36; Pixel 10 Pro and Pro XL; OnePlus 15; Xiaomi 17, under the **Mobile** tag. All are `estimated` and third-party (resolutions from Apple, Samsung, Google, OnePlus and comparison pages read as search snippets; density estimated). The library now has 147 profiles.
