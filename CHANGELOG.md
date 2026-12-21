@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.1 — Quick device buttons removed (2026-12-19)
+
+- **Removed:** the row of popular-device buttons under the Mobile / Fold / Tab tags. The tags and the device list are unchanged; picking a tag still switches to your most recent device of that kind (or a default).
+
 ## 0.16.0 — Device list follows the tag (2026-12-19)
 
 - **Changed:** the device list now shows only the devices under the selected tag (**Mobile**, **Fold** or **Tab**). Switching the tag switches the list; search is scoped to it and the placeholder says what it searches.

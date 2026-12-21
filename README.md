@@ -2,7 +2,7 @@
 
 Test your website on foldable phones, dual-screen devices, phones and tablets **in a real Chrome tab**.
 
-**Version 0.16.0** · Chrome 120+ · Manifest V3 · Runs entirely on your computer
+**Version 0.16.1** · Chrome 120+ · Manifest V3 · Runs entirely on your computer
 
 ![Foldlab side panel next to a page simulated unfolded and folded](docs/store/store-1-fold-states.png)
 
@@ -39,7 +39,7 @@ It is a **simulation, not real hardware**. Pages are always rendered by Chrome, 
 | Feature         | What you get                                                                                |
 | --------------- | ------------------------------------------------------------------------------------------- |
 | Device library  | 209 built-in profiles (206 real products, 3 generic), plus your own custom devices          |
-| Breakpoint tags | One tap for popular **Mobile**, **Fold** and **Tab** screens                                |
+| Breakpoint tags | One tap to switch between **Mobile**, **Fold** and **Tab** screens                          |
 | Fold states     | Unfolded, half-folded and folded, in portrait or landscape                                  |
 | Zoom            | Fit, 100%, 75%, 50% or custom                                                               |
 | Layout audit    | Finds likely layout problems, including content under a hinge                               |
@@ -83,7 +83,7 @@ Chrome shows a "started debugging this browser" bar while Foldlab is running. Th
 
 ### Choosing a device
 
-- **Breakpoint tags** show a few popular devices for each screen type.
+- **Breakpoint tags** switch to a device of that screen type (your most recent one, or a default) and limit the device list to it.
 - **The device list** shows only the devices under the selected tag (Mobile, Fold or Tab). Search it (`Fold7`, `Z Flip 7`, `Duo`, `pixel pro fold`), star favorites, and under Fold narrow it to book-style, flip-style, dual-screen or tri-fold.
 - **Custom devices** let you save any screen size and pixel ratio.
 

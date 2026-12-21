@@ -58,12 +58,12 @@ test.describe('breakpoint tags', () => {
     await panel.getByTestId('bp-tablet').click();
     await expect.poll(async () => (await probe()).w).toBe(656);
     expect(await probe()).toMatchObject({ touch: true, ua: expect.stringContaining('iPad') });
-    await panel.getByTestId('quick-samsung-galaxy-tab-s9').click();
+    await pickDevice(panel, 'tab s9', 'samsung-galaxy-tab-s9');
     await expect.poll(async () => (await probe()).w).toBe(640);
     await panel.getByTestId('bp-fold').click();
     await expect(panel.getByTestId('fold-seg')).toBeVisible();
     await expect.poll(async () => (await probe()).w).not.toBe(640);
-    await panel.getByTestId('quick-samsung-galaxy-z-fold8').click();
+    await pickDevice(panel, 'fold8', 'samsung-galaxy-z-fold8');
     await expect.poll(async () => (await probe()).w).toBe(704);
     await expect(panel.getByTestId('error-banner')).toHaveCount(0);
     await panel.getByTestId('stop').click();
@@ -77,6 +77,6 @@ test.describe('guide', () => {
     await expect(panel.locator('details.section > summary').last()).toHaveText('Guide');
     await openSection(panel, 'Guide');
     await expect(panel.getByTestId('guide')).toContainText('Quick start');
-    await expect(panel.getByTestId('guide-version')).toHaveText('Foldlab version 0.16.0');
+    await expect(panel.getByTestId('guide-version')).toHaveText('Foldlab version 0.16.1');
   });
 });

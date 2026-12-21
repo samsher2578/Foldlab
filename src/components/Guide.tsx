@@ -12,7 +12,10 @@ const TOPICS: { title: string; points: [string, string][] }[] = [
   {
     title: 'Choosing a device',
     points: [
-      ['Mobile / Fold / Tab', 'Quick tags. Popular devices for the chosen tag appear underneath.'],
+      [
+        'Mobile / Fold / Tab',
+        'Quick tags. Each one switches to a device of that kind and limits the device list to it.',
+      ],
       [
         'Device list',
         'Shows only the devices under the chosen tag. Search it, narrow foldables by type, and star your favorites.',

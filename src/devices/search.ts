@@ -116,7 +116,7 @@ export const BREAKPOINTS: { id: Breakpoint; label: string }[] = [
   { id: 'tablet', label: 'Tab' },
 ];
 
-/** A few popular devices per tag, first = default. */
+/** The default device per tag (the first one), used when no device of that tag was picked recently. */
 export const POPULAR: Record<Breakpoint, string[]> = {
   mobile: ['apple-iphone-17', 'apple-iphone-17-pro-max', 'samsung-galaxy-s24', 'google-pixel-10'],
   fold: [

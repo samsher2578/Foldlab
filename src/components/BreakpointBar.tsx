@@ -8,11 +8,10 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
-/** Breakpoint tags (Mobile / Fold / Tab) with a few popular devices for the active one. */
+/** Breakpoint tags (Mobile / Fold / Tab). Picking a tag selects your most recent device of that kind, else the default one. */
 export function BreakpointBar({ devices, selected, recents, onSelect }: Props) {
   const active = breakpointOf(selected);
   const byId = new Map(devices.map((d) => [d.id, d]));
-  const popular = POPULAR[active].map((id) => byId.get(id)).filter((d): d is DeviceProfile => !!d);
   const pick = (bp: Breakpoint) => {
     if (bp === active) return;
     const recent = recents.find((id) => {
@@ -35,20 +34,6 @@ export function BreakpointBar({ devices, selected, recents, onSelect }: Props) {
             data-testid={`bp-${b.id}`}
           >
             {b.label}
-          </button>
-        ))}
-      </div>
-      <div className="chips" role="group" aria-label="Popular devices">
-        {popular.map((d) => (
-          <button
-            key={d.id}
-            type="button"
-            className="chip"
-            aria-pressed={selected.id === d.id}
-            onClick={() => selected.id !== d.id && onSelect(d.id)}
-            data-testid={`quick-${d.id}`}
-          >
-            {d.model}
           </button>
         ))}
       </div>
