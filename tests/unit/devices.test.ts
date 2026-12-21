@@ -352,6 +352,20 @@ describe('phone profiles added in 0.11.0 to 0.13.0', () => {
   });
 });
 
+describe('Galaxy W26', () => {
+  it('is a book-style foldable with the same screens as the Fold7, honestly labelled', () => {
+    const w = getBuiltInDevice('samsung-galaxy-w26')!;
+    const f = getBuiltInDevice('samsung-galaxy-z-fold7')!;
+    expect(w.category).toBe('book-foldable');
+    expect(w.verification).toBe('estimated');
+    expect(w.releaseEvidence).toBe('third-party');
+    expect(w.postures).toEqual(['unfolded', 'half-folded', 'folded']);
+    expect(w.main.resolution).toEqual(f.main.resolution);
+    expect(w.cover.resolution).toEqual(f.cover.resolution);
+    expect(w.notes).toMatch(/assumed/);
+  });
+});
+
 describe('breakpoint tags', () => {
   it('there is no desktop tag, category or preset', () => {
     expect(BREAKPOINTS.map((b) => b.id)).toEqual(['mobile', 'fold', 'tablet']);

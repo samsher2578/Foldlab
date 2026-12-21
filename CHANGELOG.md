@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1 — Galaxy W26 (2026-12-19)
+
+- **Added:** Samsung Galaxy W26 (China-exclusive, October 2025), a book-style foldable with an 8.0 in inner screen (2184x1968) and a 6.5 in cover (1080x2520). `estimated` and third-party: the density is set equal to the Galaxy Z Fold7 (same screens) and the user-agent model token is assumed. The library now has 172 profiles.
+
 ## 0.13.0 — Eleven more phones (2026-12-19)
 
 - **Added:** OPPO Find X9 Pro (manufacturer figures) and Reno14 Pro; Redmi Note 14 Pro+ (Xiaomi figures); Nothing Phone (3a) Pro; vivo V60; Realme 15 Pro; Motorola Edge 60 Pro; Fairphone 6; Galaxy A56; Pixel 10a; iPhone 16e (Apple figures). All are `estimated` and third-party; density is estimated, and the Nothing (3a) Pro height, vivo V60 size and Pixel 10a figures rest on conflicting or single sources (stated in each note). The library now has 171 profiles.
