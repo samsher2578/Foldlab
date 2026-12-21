@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0 — Seven more tablets (2026-12-19)
+
+- **Added:** iPad Pro 11 (M5), Google Pixel Tablet, Xiaomi Pad 7 Pro (3:2), OnePlus Pad 3 (about 7:5), Lenovo Idea Tab Pro (16:10), Galaxy Tab S10 FE+ and Galaxy Tab A11+, under the **Tab** tag. All are `estimated` and third-party: resolutions come from Apple, Google, Xiaomi, Samsung and comparison pages (read as search snippets) and the density is estimated. The library now has 125 profiles. Not included: the standard Xiaomi Pad 7 (panel not confirmed).
+
 ## 0.8.0 — More tablets (2026-12-19)
 
 - **Added:** 8 tablets under the **Tab** tag: iPad Pro 13 (M5), iPad Air 13 (M4), iPad Air 11 (M4), iPad mini (A17 Pro), Galaxy Tab S11 Ultra, Galaxy Tab S11, Galaxy Tab S10 FE and OnePlus Pad Go 2. All are `estimated` and third-party: resolutions come from Apple, OnePlus, PhoneArena and review pages (read as search snippets), and the density is estimated (Apple tablets use 2x; Android tablets are noted individually). The library now has 118 profiles.

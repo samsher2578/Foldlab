@@ -227,7 +227,7 @@ describe('vivo, Tecno, Infinix, nubia, Xiaomi 18 Fold, Honor Vs2/Vs3 and nubia F
   });
 });
 
-describe('tablet profiles added in 0.8.0', () => {
+describe('added tablet profiles (0.8.0 and 0.9.0)', () => {
   const IDS = [
     'apple-ipad-pro-13-m5',
     'apple-ipad-air-13-m4',
@@ -237,6 +237,13 @@ describe('tablet profiles added in 0.8.0', () => {
     'samsung-galaxy-tab-s11',
     'samsung-galaxy-tab-s10-fe',
     'oneplus-pad-go-2',
+    'apple-ipad-pro-11-m5',
+    'google-pixel-tablet',
+    'xiaomi-pad-7-pro',
+    'oneplus-pad-3',
+    'lenovo-idea-tab-pro',
+    'samsung-galaxy-tab-s10-fe-plus',
+    'samsung-galaxy-tab-a11-plus',
   ];
   it('are single-screen tablets, estimated, third-party, portrait and under the Tab tag', () => {
     for (const id of IDS) {
