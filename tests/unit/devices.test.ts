@@ -368,6 +368,24 @@ describe('foldables added in 0.13.2', () => {
   });
 });
 
+describe('Galaxy W27 and W25 Flip', () => {
+  it('copy the screens of the models they are based on and are honestly labelled', () => {
+    const pairs: [string, string][] = [
+      ['samsung-galaxy-w27', 'samsung-galaxy-z-fold8-ultra'],
+      ['samsung-galaxy-w25-flip', 'samsung-galaxy-z-flip6'],
+    ];
+    for (const [id, base] of pairs) {
+      const w = getBuiltInDevice(id)!;
+      const b = getBuiltInDevice(base)!;
+      expect(w.verification, id).toBe('estimated');
+      expect(w.releaseEvidence, id).toBe('third-party');
+      expect(w.category, id).toBe(b.category);
+      expect(w.main.resolution, id).toEqual(b.main.resolution);
+      expect(w.cover.resolution, id).toEqual(b.cover.resolution);
+    }
+  });
+});
+
 describe('Galaxy W26', () => {
   it('is a book-style foldable with the same screens as the Fold7, honestly labelled', () => {
     const w = getBuiltInDevice('samsung-galaxy-w26')!;

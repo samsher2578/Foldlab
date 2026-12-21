@@ -158,7 +158,12 @@ describe('device library: discoverability and search', () => {
     const groups = groupDevices(BUILT_IN_DEVICES);
     const samsung = groups.find((g) => g.manufacturer === 'Samsung')!;
     const fold = samsung.families.find((f) => f.family === 'Samsung Galaxy Z Fold')!;
-    expect(fold.devices[0]!.releasedOn).toBe('2026-08'); // newest first
+    const newest = [...BUILT_IN_DEVICES]
+      .filter((d) => d.family === 'Samsung Galaxy Z Fold')
+      .map((d) => d.releasedOn ?? `${d.releaseYear}`)
+      .sort()
+      .pop();
+    expect(fold.devices[0]!.releasedOn).toBe(newest); // newest first
     const years = fold.devices.map((d) => d.releasedOn ?? `${d.releaseYear}`);
     expect([...years].sort().reverse()).toEqual(years);
     expect(

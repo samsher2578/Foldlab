@@ -91,7 +91,7 @@ test.describe('compact device picker', () => {
       .locator('xpath=..')
       .locator('.pick-name')
       .allInnerTexts();
-    expect(fold[0]).toBe('Galaxy Z Fold8 Ultra');
+    expect(fold[0]).toBe('Galaxy W27'); // the newest Samsung fold (October 2026)
     expect(fold.indexOf('Galaxy Z Fold7')).toBeLessThan(fold.indexOf('Galaxy Z Fold6'));
     expect(fold.at(-1)).toBe('Galaxy Fold');
 
