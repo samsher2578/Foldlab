@@ -282,8 +282,19 @@ describe('added tablet profiles (0.8.0 to 0.10.0)', () => {
   });
 });
 
-describe('phone profiles added in 0.11.0 to 0.14.0', () => {
+describe('phone profiles added in 0.11.0 to 0.15.0', () => {
   const IDS = [
+    'apple-iphone-16',
+    'apple-iphone-16-plus',
+    'apple-iphone-14',
+    'google-pixel-9',
+    'google-pixel-9-pro-xl',
+    'google-pixel-8a',
+    'samsung-galaxy-a17-5g',
+    'poco-x7-pro',
+    'redmi-note-14-pro-5g',
+    'realme-14-pro-plus',
+    'nothing-phone-2',
     'apple-iphone-16-pro',
     'apple-iphone-16-pro-max',
     'apple-iphone-15-pro',
@@ -356,6 +367,9 @@ describe('phone profiles added in 0.11.0 to 0.14.0', () => {
     expect(getBuiltInDevice('apple-iphone-17e')!.main.css).toEqual({ width: 390, height: 844 });
     expect(getBuiltInDevice('apple-iphone-16e')!.main.css).toEqual({ width: 390, height: 844 });
     expect(getBuiltInDevice('apple-iphone-16-pro')!.main.css).toEqual({ width: 402, height: 874 });
+    expect(getBuiltInDevice('apple-iphone-16')!.main.css).toEqual({ width: 393, height: 852 });
+    expect(getBuiltInDevice('apple-iphone-16-plus')!.main.css).toEqual({ width: 430, height: 932 });
+    expect(getBuiltInDevice('apple-iphone-14')!.main.css).toEqual({ width: 390, height: 844 });
     expect(getBuiltInDevice('apple-iphone-15-pro')!.main.css).toEqual({ width: 393, height: 852 });
     expect(getBuiltInDevice('samsung-galaxy-s26-ultra')!.main.resolution).toEqual({
       width: 1440,

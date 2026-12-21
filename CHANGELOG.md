@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.0 — Eleven more phones (2026-12-19)
+
+- **Added:** iPhone 16, 16 Plus and 14; Pixel 9, 9 Pro XL and 8a; Galaxy A17 5G; POCO X7 Pro; Redmi Note 14 Pro 5G; Realme 14 Pro+; Nothing Phone (2), under the **Mobile** tag. All are `estimated` and third-party (resolutions from Apple, Google, Samsung and comparison pages read as search snippets; density estimated). The library now has 206 profiles.
+- **Not added:** Galaxy A26, S24 Ultra and S24+ (sources conflict), and Pixel 9a and 7a, Nothing Phone (3a), OPPO Reno 13 Pro, Honor 400, vivo V50, Moto Edge 50, iQOO 13, Zenfone 12 Ultra (no usable figures).
+
 ## 0.14.0 — Seventeen more phones (2026-12-19)
 
 - **Added:** iPhone 16 Pro, 16 Pro Max and 15 Pro; Galaxy S25, S25+, S25 Ultra, S25 FE and A16; Pixel 9 Pro; OnePlus 13, 13R and Nord 5; Xiaomi 15, 15 Ultra and 17 Pro; Redmi Note 15; Moto G56, under the **Mobile** tag. All are `estimated` and third-party (resolutions from Apple, Samsung, Google, Xiaomi, MacRumors and comparison pages read as search snippets; density estimated). The library now has 195 profiles.

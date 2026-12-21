@@ -48,6 +48,7 @@ export type DeviceFamily =
   | 'vivo X'
   | 'Realme GT'
   | 'POCO F'
+  | 'POCO X'
   | 'Honor Phone'
   | 'Huawei Phone'
   | 'Sony Xperia'
