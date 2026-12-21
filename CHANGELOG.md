@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0 — Eleven more phones (2026-12-19)
+
+- **Added:** OPPO Find X9 Pro (manufacturer figures) and Reno14 Pro; Redmi Note 14 Pro+ (Xiaomi figures); Nothing Phone (3a) Pro; vivo V60; Realme 15 Pro; Motorola Edge 60 Pro; Fairphone 6; Galaxy A56; Pixel 10a; iPhone 16e (Apple figures). All are `estimated` and third-party; density is estimated, and the Nothing (3a) Pro height, vivo V60 size and Pixel 10a figures rest on conflicting or single sources (stated in each note). The library now has 171 profiles.
+- **Not added:** Moto G86 Power (its own listing contradicts the 1220x2712 figure).
+
 ## 0.12.0 — Phones from other brands (2026-12-19)
 
 - **Added:** 13 phones under the **Mobile** tag: Nothing Phone (3); Motorola Edge 70 and Edge 70 Pro; vivo X300 Pro; Realme GT 7 Pro; POCO F7 Pro; Honor Magic7 Pro and Honor 400 Pro; Huawei Pura 80 Pro, Pura 80 and Mate 80; Sony Xperia 1 VII; ASUS ROG Phone 9 Pro. All are `estimated` and third-party (resolutions from GSMArena, PhoneArena and comparison pages read as search snippets; density estimated). The library now has 160 profiles.

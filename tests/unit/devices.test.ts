@@ -282,8 +282,19 @@ describe('added tablet profiles (0.8.0 to 0.10.0)', () => {
   });
 });
 
-describe('phone profiles added in 0.11.0 and 0.12.0', () => {
+describe('phone profiles added in 0.11.0 to 0.13.0', () => {
   const IDS = [
+    'oppo-find-x9-pro',
+    'oppo-reno14-pro',
+    'redmi-note-14-pro-plus',
+    'nothing-phone-3a-pro',
+    'vivo-v60',
+    'realme-15-pro',
+    'motorola-edge-60-pro',
+    'fairphone-6',
+    'samsung-galaxy-a56',
+    'google-pixel-10a',
+    'apple-iphone-16e',
     'nothing-phone-3',
     'motorola-edge-70',
     'motorola-edge-70-pro',
@@ -326,6 +337,7 @@ describe('phone profiles added in 0.11.0 and 0.12.0', () => {
     expect(getBuiltInDevice('apple-iphone-17-pro')!.main.css).toEqual({ width: 402, height: 874 });
     expect(getBuiltInDevice('apple-iphone-air')!.main.css).toEqual({ width: 420, height: 912 });
     expect(getBuiltInDevice('apple-iphone-17e')!.main.css).toEqual({ width: 390, height: 844 });
+    expect(getBuiltInDevice('apple-iphone-16e')!.main.css).toEqual({ width: 390, height: 844 });
     expect(getBuiltInDevice('samsung-galaxy-s26-ultra')!.main.resolution).toEqual({
       width: 1440,
       height: 3120,
