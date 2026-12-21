@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0 — Seventeen more phones (2026-12-19)
+
+- **Added:** iPhone 16 Pro, 16 Pro Max and 15 Pro; Galaxy S25, S25+, S25 Ultra, S25 FE and A16; Pixel 9 Pro; OnePlus 13, 13R and Nord 5; Xiaomi 15, 15 Ultra and 17 Pro; Redmi Note 15; Moto G56, under the **Mobile** tag. All are `estimated` and third-party (resolutions from Apple, Samsung, Google, Xiaomi, MacRumors and comparison pages read as search snippets; density estimated). The library now has 195 profiles.
+- **Not added:** iPhone 16, 16 Plus and 14 (only unverified figures), Pixel 9, 9 Pro XL, 9a and 8 (conflicting sources), Galaxy A17 and A26, Moto G Power 2026, Nokia/HMD, TCL, Realme Narzo and Redmi 14C (nothing found).
+
 ## 0.13.3 — Galaxy W27 and W25 Flip (2026-12-19)
 
 - **Added:** Samsung Galaxy W27 (China, October 2026, based on the Fold8 Ultra) and Galaxy W25 Flip (China, November 2024, based on the Z Flip6). Both are `estimated` and third-party; their screens and density equal the models they are based on, and the model tokens are assumed. The library now has 178 profiles.

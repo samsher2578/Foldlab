@@ -56,6 +56,7 @@ export type DeviceFamily =
   | 'Realme Phone'
   | 'vivo V'
   | 'Fairphone'
+  | 'Motorola Moto G'
   | 'Royole FlexPai'
   | 'Huawei MatePad'
   | 'Samsung Galaxy S'
