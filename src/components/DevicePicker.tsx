@@ -1,28 +1,41 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
+  breakpointOf,
   CATEGORY_LABEL,
-  countDevices,
   groupDevices,
   matchesFilter,
   matchesQuery,
+  type Breakpoint,
   type CategoryFilter,
 } from '@/devices/search';
 import type { DeviceProfile } from '@/devices/types';
 import { IconCheck, IconChevron, IconSearch, IconStar, IconTrash } from './icons';
 
-const FILTERS: { id: CategoryFilter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'favorites', label: '★ Favorites' },
-  { id: 'released', label: 'Released' },
-  { id: 'custom', label: CATEGORY_LABEL.custom },
-  { id: 'conceptual', label: 'Conceptual' },
-  { id: 'phone', label: CATEGORY_LABEL.phone },
-  { id: 'tablet', label: CATEGORY_LABEL.tablet },
-  { id: 'book-foldable', label: CATEGORY_LABEL['book-foldable'] },
-  { id: 'flip-foldable', label: CATEGORY_LABEL['flip-foldable'] },
-  { id: 'dual-screen', label: CATEGORY_LABEL['dual-screen'] },
-  { id: 'tri-fold', label: CATEGORY_LABEL['tri-fold'] },
-];
+/** The list only shows devices of the selected tag (Mobile / Fold / Tab); these chips narrow it further. */
+const FILTERS: Record<Breakpoint, { id: CategoryFilter; label: string }[]> = {
+  mobile: [
+    { id: 'all', label: 'All' },
+    { id: 'favorites', label: '★ Favorites' },
+  ],
+  tablet: [
+    { id: 'all', label: 'All' },
+    { id: 'favorites', label: '★ Favorites' },
+  ],
+  fold: [
+    { id: 'all', label: 'All' },
+    { id: 'favorites', label: '★ Favorites' },
+    { id: 'book-foldable', label: CATEGORY_LABEL['book-foldable'] },
+    { id: 'flip-foldable', label: CATEGORY_LABEL['flip-foldable'] },
+    { id: 'dual-screen', label: CATEGORY_LABEL['dual-screen'] },
+    { id: 'tri-fold', label: CATEGORY_LABEL['tri-fold'] },
+  ],
+};
+
+const SEARCH_HINT: Record<Breakpoint, string> = {
+  mobile: 'Search phones…',
+  fold: 'Search foldables: Fold7, Flip 7, Duo…',
+  tablet: 'Search tablets…',
+};
 
 const VERIFY_LABEL: Record<string, string> = {
   verified: 'verified',
@@ -59,15 +72,24 @@ export function DevicePicker({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listId = useId();
 
+  const scope = breakpointOf(selected);
+  const filters = FILTERS[scope];
+  const scoped = useMemo(() => devices.filter((d) => breakpointOf(d) === scope), [devices, scope]);
+  // A filter that does not exist under the new tag falls back to "All".
+  const activeFilter = filters.some((f) => f.id === filter) ? filter : 'all';
+
   const filtered = useMemo(
-    () => devices.filter((d) => matchesFilter(d, filter, favorites) && matchesQuery(d, query)),
-    [devices, filter, favorites, query],
+    () => scoped.filter((d) => matchesFilter(d, activeFilter, favorites) && matchesQuery(d, query)),
+    [scoped, activeFilter, favorites, query],
   );
   const groups = useMemo(() => groupDevices(filtered), [filtered]);
-  const byId = useMemo(() => new Map(devices.map((d) => [d.id, d])), [devices]);
+  const byId = useMemo(() => new Map(scoped.map((d) => [d.id, d])), [scoped]);
   const recentDevices = recents
     .map((id) => byId.get(id))
-    .filter((d): d is DeviceProfile => !!d && matchesQuery(d, query) && matchesFilter(d, filter, favorites));
+    .filter(
+      (d): d is DeviceProfile =>
+        !!d && d.id !== selected.id && matchesQuery(d, query) && matchesFilter(d, activeFilter, favorites),
+    );
 
   useEffect(() => {
     if (!open) return;
@@ -118,7 +140,8 @@ export function DevicePicker({
           {d.model}
         </span>
         <span className="pick-meta">
-          {CATEGORY_LABEL[d.custom ? 'custom' : d.category]} · {d.main.css.width}×{d.main.css.height} ·{' '}
+          {scope === 'fold' ? `${CATEGORY_LABEL[d.custom ? 'custom' : d.category]} · ` : ''}
+          {d.main.css.width}×{d.main.css.height} ·{' '}
           {d.availability === 'conceptual' ? 'concept' : (d.releaseYear ?? '—')} ·{' '}
           {VERIFY_LABEL[d.verification] ?? d.verification}
           {d.emulation === 'partial' ? ' · partial' : ''}
@@ -184,7 +207,7 @@ export function DevicePicker({
               id={`${listId}-q`}
               ref={searchRef}
               type="search"
-              placeholder="Search: Fold7, Z Flip 7, Duo, Pixel…"
+              placeholder={SEARCH_HINT[scope]}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               data-testid="device-search"
@@ -192,16 +215,16 @@ export function DevicePicker({
               spellCheck={false}
             />
             <span className="muted small nowrap" data-testid="device-count" aria-live="polite">
-              {filtered.length} of {devices.length}
+              {filtered.length}
             </span>
           </div>
           <div className="chips" role="group" aria-label="Device type">
-            {FILTERS.map((f) => (
+            {filters.map((f) => (
               <button
                 key={f.id}
                 type="button"
                 className="chip"
-                aria-pressed={filter === f.id}
+                aria-pressed={activeFilter === f.id}
                 onClick={() => setFilter(f.id)}
                 data-testid={`filter-${f.id}`}
               >
@@ -219,7 +242,7 @@ export function DevicePicker({
             {filtered.length === 0 && (
               <div className="empty" data-testid="device-empty">
                 No device matches{query ? ` “${query}”` : ''}
-                {filter !== 'all' ? ' in this filter' : ''}.
+                {activeFilter !== 'all' ? ' in this filter' : ''}.
                 <div>
                   <button
                     type="button"
@@ -251,9 +274,6 @@ export function DevicePicker({
                 ))}
               </div>
             ))}
-          </div>
-          <div className="muted small picker-foot">
-            {countDevices(groups)} shown · {devices.length} devices available · newest first
           </div>
         </div>
       )}

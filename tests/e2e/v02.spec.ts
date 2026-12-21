@@ -1,5 +1,8 @@
 import type { Page } from '@playwright/test';
 import { BUILT_IN_DEVICES } from '../../src/devices/profiles';
+import { breakpointOf } from '../../src/devices/search';
+
+const inTag = (tag: 'mobile' | 'fold' | 'tablet') => BUILT_IN_DEVICES.filter((d) => breakpointOf(d) === tag);
 import { expect, openSection, pickDevice, test, type Harness } from './fixtures';
 
 const view = async (p: Page) => {
@@ -21,24 +24,48 @@ async function started(h: Harness, path = '/basic.html') {
 }
 
 test.describe('compact device picker', () => {
-  test('lists EVERY registered device (no truncation), shows the total, and marks the selected device', async ({
+  test('the list only shows the devices of the selected tag, each exactly once, and marks the selected device', async ({
+    h,
+  }) => {
+    const { tabId } = await h.openSite(`${h.server.origin}/basic.html`);
+    const panel = await h.openPanel(tabId);
+    for (const tag of ['fold', 'mobile', 'tablet'] as const) {
+      await panel.getByTestId(`bp-${tag}`).click();
+      await panel.getByTestId('device-trigger').click();
+      const own = inTag(tag);
+      await expect(panel.getByTestId('device-count'), tag).toHaveText(`${own.length}`);
+      for (const d of own) await expect(panel.getByTestId(`device-${d.id}`), d.id).toHaveCount(1);
+      // devices of the other tags are not listed at all
+      for (const other of BUILT_IN_DEVICES.filter((d) => breakpointOf(d) !== tag).slice(0, 6))
+        await expect(panel.getByTestId(`device-${other.id}`), other.id).toHaveCount(0);
+      await expect(
+        panel.locator('[data-testid="device-list"] [role="option"][aria-selected="true"]'),
+      ).toHaveCount(1);
+      // the dropdown is bounded: it does not push the controls out of view
+      const pop = await panel.getByTestId('device-popover').boundingBox();
+      expect(pop!.height).toBeLessThanOrEqual(470);
+      await panel.getByTestId('device-trigger').click(); // close
+    }
+  });
+
+  test('type chips exist only under Fold; the list has no footer, Released/Custom/Conceptual chips or totals', async ({
     h,
   }) => {
     const { tabId } = await h.openSite(`${h.server.origin}/basic.html`);
     const panel = await h.openPanel(tabId);
     await panel.getByTestId('device-trigger').click();
-    const total = BUILT_IN_DEVICES.length;
-    await expect(panel.getByTestId('device-count')).toHaveText(`${total} of ${total}`);
-    // every built-in device has exactly one row in the unfiltered list (the "Recent" group is empty on a fresh profile)
-    for (const d of BUILT_IN_DEVICES) {
-      await expect(panel.getByTestId(`device-${d.id}`), d.id).toHaveCount(1);
-    }
-    await expect(
-      panel.locator('[data-testid="device-list"] [role="option"][aria-selected="true"]'),
-    ).toHaveCount(1);
-    // the dropdown is bounded: it does not push the controls out of view
-    const pop = await panel.getByTestId('device-popover').boundingBox();
-    expect(pop!.height).toBeLessThanOrEqual(470);
+    for (const id of ['all', 'favorites', 'book-foldable', 'flip-foldable', 'dual-screen', 'tri-fold'])
+      await expect(panel.getByTestId(`filter-${id}`), id).toHaveCount(1);
+    for (const id of ['released', 'custom', 'conceptual', 'phone', 'tablet'])
+      await expect(panel.getByTestId(`filter-${id}`), id).toHaveCount(0);
+    await expect(panel.getByTestId('device-popover')).not.toContainText('devices available');
+    await panel.getByTestId('device-trigger').click();
+    await panel.getByTestId('bp-mobile').click();
+    await panel.getByTestId('device-trigger').click();
+    await expect(panel.getByTestId('filter-all')).toHaveCount(1);
+    await expect(panel.getByTestId('filter-favorites')).toHaveCount(1);
+    await expect(panel.getByTestId('filter-tri-fold')).toHaveCount(0);
+    await expect(panel.getByTestId('device-search')).toHaveAttribute('placeholder', 'Search phones…');
   });
 
   test('Surface Duo / Duo 2, newest Samsung Flip models and aliases are discoverable', async ({ h }) => {
@@ -66,9 +93,7 @@ test.describe('compact device picker', () => {
     await search.fill('zzzz nothing');
     await expect(panel.getByTestId('device-empty')).toContainText('No device matches');
     await panel.getByRole('button', { name: 'Clear search and filters' }).click();
-    await expect(panel.getByTestId('device-count')).toHaveText(
-      `${BUILT_IN_DEVICES.length} of ${BUILT_IN_DEVICES.length}`,
-    );
+    await expect(panel.getByTestId('device-count')).toHaveText(`${inTag('fold').length}`);
   });
 
   test('category filters, newest-first ordering, favorites, recents, keyboard and Escape', async ({ h }) => {
@@ -77,10 +102,10 @@ test.describe('compact device picker', () => {
     await panel.getByTestId('device-trigger').click();
     await panel.getByTestId('filter-tri-fold').click();
     const tri = BUILT_IN_DEVICES.filter((d) => d.category === 'tri-fold').length;
-    await expect(panel.getByTestId('device-count')).toHaveText(`${tri} of ${BUILT_IN_DEVICES.length}`);
+    await expect(panel.getByTestId('device-count')).toHaveText(`${tri}`);
     await panel.getByTestId('filter-dual-screen').click();
     await expect(panel.getByTestId('device-count')).toHaveText(
-      `${BUILT_IN_DEVICES.filter((d) => d.category === 'dual-screen').length} of ${BUILT_IN_DEVICES.length}`,
+      `${BUILT_IN_DEVICES.filter((d) => d.category === 'dual-screen').length}`,
     );
     await panel.getByTestId('filter-all').click();
 
@@ -107,8 +132,12 @@ test.describe('compact device picker', () => {
     await panel.getByTestId('device-trigger').click();
     await panel.getByLabel('Add Galaxy Z Flip5 to favorites').first().click();
     await panel.getByTestId('filter-favorites').click();
-    await expect(panel.getByTestId('device-count')).toHaveText(`1 of ${BUILT_IN_DEVICES.length}`);
+    await expect(panel.getByTestId('device-count')).toHaveText('1');
     await panel.getByTestId('filter-all').click();
+    // the selected device is not repeated under Recent; once another one is picked it shows up there
+    await expect(panel.getByTestId('recent-devices')).toHaveCount(0);
+    await panel.getByTestId('device-samsung-galaxy-z-flip4').first().click();
+    await panel.getByTestId('device-trigger').click();
     await expect(panel.getByTestId('recent-devices')).toContainText('Galaxy Z Flip5');
   });
 
@@ -320,9 +349,10 @@ test.describe('upgrade from 0.1.x', () => {
     await panel.getByTestId('device-trigger').click();
     await expect(panel.getByTestId('recent-devices')).toContainText('Pixel Fold');
     await panel.getByTestId('filter-favorites').click();
-    await expect(panel.getByTestId('device-count')).toHaveText(`1 of ${BUILT_IN_DEVICES.length + 1}`);
-    await panel.getByTestId('filter-custom').click();
-    await expect(panel.getByTestId('device-count')).toHaveText(`1 of ${BUILT_IN_DEVICES.length + 1}`);
+    await expect(panel.getByTestId('device-count')).toHaveText('1');
+    await panel.getByTestId('filter-all').click();
+    // the legacy custom device is listed under its tag (Fold)
+    await expect(panel.getByTestId('device-custom-legacy-1')).toHaveCount(1);
     await panel.keyboard.press('Escape');
     // fitToTab:false migrated to 100% zoom; touch/UA preferences retained
     await expect(panel.locator('[data-testid="zoom-seg"] [aria-checked="true"]')).toHaveText('100%');

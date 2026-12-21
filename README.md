@@ -2,7 +2,7 @@
 
 Test your website on foldable phones, dual-screen devices, phones and tablets **in a real Chrome tab**.
 
-**Version 0.15.1** · Chrome 120+ · Manifest V3 · Runs entirely on your computer
+**Version 0.16.0** · Chrome 120+ · Manifest V3 · Runs entirely on your computer
 
 ![Foldlab side panel next to a page simulated unfolded and folded](docs/store/store-1-fold-states.png)
 
@@ -84,7 +84,7 @@ Chrome shows a "started debugging this browser" bar while Foldlab is running. Th
 ### Choosing a device
 
 - **Breakpoint tags** show a few popular devices for each screen type.
-- **The device list** can be searched (`Fold7`, `Z Flip 7`, `Duo`, `pixel pro fold`) and filtered by type, release status or favorites.
+- **The device list** shows only the devices under the selected tag (Mobile, Fold or Tab). Search it (`Fold7`, `Z Flip 7`, `Duo`, `pixel pro fold`), star favorites, and under Fold narrow it to book-style, flip-style, dual-screen or tri-fold.
 - **Custom devices** let you save any screen size and pixel ratio.
 
 ### Controls

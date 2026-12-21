@@ -1,5 +1,4 @@
 import type { Page } from '@playwright/test';
-import { BUILT_IN_DEVICES } from '../../src/devices/profiles';
 import { browserCdp } from './cdp-browser';
 import { expect, openSection, pickDevice, test, type Harness } from './fixtures';
 
@@ -239,7 +238,7 @@ test.describe('preferences, errors, lifecycle', () => {
     await expect(panel.getByLabel('Remove Galaxy Z Flip5 from favorites').first()).toBeVisible();
     await expect(panel.getByTestId('recent-devices')).toContainText('Galaxy Z Flip5');
     await panel.getByTestId('filter-favorites').click();
-    await expect(panel.getByTestId('device-count')).toHaveText(`1 of ${BUILT_IN_DEVICES.length + 1}`);
+    await expect(panel.getByTestId('device-count')).toHaveText('1');
     await panel.getByTestId('device-trigger').click(); // close
     // invalid custom device is rejected with a helpful message
     await openSection(panel, 'Advanced emulation');

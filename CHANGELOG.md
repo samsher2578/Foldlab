@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.0 — Device list follows the tag (2026-12-19)
+
+- **Changed:** the device list now shows only the devices under the selected tag (**Mobile**, **Fold** or **Tab**). Switching the tag switches the list; search is scoped to it and the placeholder says what it searches.
+- **Removed:** the Released, Custom, Conceptual, Mobile and Tablet filter chips, the "N of N" total and the "shown · available · newest first" footer. The **All** and **Favorites** chips remain, and the Book-style / Flip-style / Dual-screen / Tri-fold chips appear only under **Fold**. Custom devices are listed under their tag (Fold by default); the category word is shown in a row only under Fold. The device you have selected is no longer repeated under "Recent".
+
 ## 0.15.1 — iPhone SE and two tall phones (2026-12-19)
 
 - **Added:** iPhone SE (3rd gen; a 4.7 in, 16:9 screen only 375 CSS px wide), Infinix Note 50 Pro 4G and Tecno Camon 40 (both about 2.26:1, among the tallest). All three are `estimated` and third-party; the density is estimated, and the Tecno model token is assumed. The library now has 209 profiles.

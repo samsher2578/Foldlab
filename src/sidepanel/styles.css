@@ -655,10 +655,6 @@ label.check {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.picker-foot {
-  padding: 0 2px;
-}
-
 .view-row {
   display: flex;
   align-items: center;
