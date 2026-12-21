@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0 — Ten more tablets (2026-12-19)
+
+- **Added:** Galaxy Tab S10 Ultra, S10+, S9 Ultra and A9+; Xiaomi Pad 7 and Redmi Pad 2 Pro; Honor MagicPad 2; Huawei MatePad Pro 13.2 and MatePad 11.5 (3:2); Lenovo Tab P12. All are `estimated` and third-party (resolutions from manufacturer and comparison pages read as search snippets; density estimated). The library now has 135 profiles.
+- **Not added:** Google Pixel Tablet 2 (no announcement found; reported as cancelled), Galaxy Tab S9+, Tab S11 FE, Tab Active5, OnePlus Pad 2 and Honor MagicPad 3 Pro (no usable specs found).
+
 ## 0.9.0 — Seven more tablets (2026-12-19)
 
 - **Added:** iPad Pro 11 (M5), Google Pixel Tablet, Xiaomi Pad 7 Pro (3:2), OnePlus Pad 3 (about 7:5), Lenovo Idea Tab Pro (16:10), Galaxy Tab S10 FE+ and Galaxy Tab A11+, under the **Tab** tag. All are `estimated` and third-party: resolutions come from Apple, Google, Xiaomi, Samsung and comparison pages (read as search snippets) and the density is estimated. The library now has 125 profiles. Not included: the standard Xiaomi Pad 7 (panel not confirmed).

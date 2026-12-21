@@ -77,6 +77,6 @@ test.describe('guide', () => {
     await expect(panel.locator('details.section > summary').last()).toHaveText('Guide');
     await openSection(panel, 'Guide');
     await expect(panel.getByTestId('guide')).toContainText('Quick start');
-    await expect(panel.getByTestId('guide-version')).toHaveText('Foldlab version 0.9.0');
+    await expect(panel.getByTestId('guide-version')).toHaveText('Foldlab version 0.10.0');
   });
 });

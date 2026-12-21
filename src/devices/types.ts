@@ -39,6 +39,8 @@ export type DeviceFamily =
   | 'Google Pixel Tablet'
   | 'Xiaomi Pad'
   | 'Lenovo Tab'
+  | 'Honor MagicPad'
+  | 'Huawei MatePad'
   | 'Samsung Galaxy S'
   | 'Samsung Galaxy Tab'
   | 'Google Pixel'
