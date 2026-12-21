@@ -150,7 +150,7 @@ describe('device library: discoverability and search', () => {
     expect(search('', 'tri-fold')).toEqual(
       expect.arrayContaining(['Galaxy Z TriFold', 'Mate XT Ultimate Design']),
     );
-    expect(search('', 'dual-screen')).toEqual(['Surface Duo', 'Surface Duo 2', 'Concept dual-screen']);
+    expect(search('', 'dual-screen')).toEqual(['Surface Duo', 'Surface Duo 2']);
     expect(matchesFilter(BUILT_IN_DEVICES[0]!, 'favorites', [BUILT_IN_DEVICES[0]!.id])).toBe(true);
     expect(matchesFilter(BUILT_IN_DEVICES[0]!, 'favorites', [])).toBe(false);
   });

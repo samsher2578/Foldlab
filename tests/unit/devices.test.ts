@@ -158,16 +158,12 @@ describe('device validation', () => {
 });
 
 describe('availability and release evidence', () => {
-  it('real products are released; concept profiles are clearly conceptual and not tied to a manufacturer', () => {
-    const concepts = BUILT_IN_DEVICES.filter((d) => d.availability === 'conceptual');
-    expect(concepts.length).toBeGreaterThanOrEqual(3);
-    for (const c of concepts) {
-      expect(c.manufacturer).toBe('Generic');
-      expect(c.verification).toBe('estimated');
-      expect(c.notes).toMatch(/Not a real product/);
+  it('every built-in profile is a real, released product (no generic or concept profiles)', () => {
+    for (const d of BUILT_IN_DEVICES) {
+      expect(d.availability, d.id).toBe('released');
+      expect(d.manufacturer, d.id).not.toBe('Generic');
+      expect(d.id.startsWith('concept-'), d.id).toBe(false);
     }
-    for (const d of BUILT_IN_DEVICES.filter((x) => x.availability !== 'conceptual'))
-      expect(d.availability).toBe('released');
   });
   it('unconfirmed releases are labelled as third-party reports, never as manufacturer-confirmed', () => {
     for (const id of ['google-pixel-11-pro-fold', 'huawei-mate-xt2', 'honor-magic-v6', 'xiaomi-mix-flip-2'])

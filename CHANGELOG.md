@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0 — Concept foldables removed (2026-12-19)
+
+- **Removed:** the three generic "Concept" profiles (book-style foldable, flip-style foldable, dual-screen) and their "Generic" group in the device list. Every profile is now a real product (206). Custom devices are unchanged.
+
 ## 0.16.1 — Quick device buttons removed (2026-12-19)
 
 - **Removed:** the row of popular-device buttons under the Mobile / Fold / Tab tags. The tags and the device list are unchanged; picking a tag still switches to your most recent device of that kind (or a default).

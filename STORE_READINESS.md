@@ -47,7 +47,7 @@ No host permissions, no content scripts, no remotely hosted code. Details: [PERM
 >
 > What you can do
 >
-> - Pick from a library of foldable and dual-screen profiles (released devices, your own custom devices and clearly labelled conceptual profiles) with source references and a verification status for each.
+> - Pick from a library of foldable and dual-screen profiles (released devices and your own custom devices) with source references and a verification status for each.
 > - Switch unfolded, half-folded and folded states, rotate, and zoom the view without changing the page's CSS viewport.
 > - Run a layout audit: horizontal overflow, content under the hinge, small touch targets and more, with selectors you can copy and an on-page highlight.
 > - Export screenshots at 1x, 2x, native or custom size in PNG, JPEG or WebP; capture folded and unfolded together or the full page; compare before and after.

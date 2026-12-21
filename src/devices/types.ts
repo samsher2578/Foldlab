@@ -65,7 +65,6 @@ export type DeviceFamily =
   | 'Samsung Galaxy S'
   | 'Samsung Galaxy Tab'
   | 'Google Pixel'
-  | 'Conceptual'
   | 'Custom';
 
 /** book = folds like a book (vertical hinge in natural portrait); flip = clamshell (horizontal hinge). */
