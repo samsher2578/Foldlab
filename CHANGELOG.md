@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 — More foldables (2026-12-19)
+
+- **Added:** 15 foldables: vivo X Fold, X Fold2, X Fold3, X Fold3 Pro, X Fold5, X Fold6 and X Flip; Tecno Phantom V Fold, V Fold2, V Flip and V Flip2; Infinix Zero Flip; nubia Flip3 and nubia Fold; Xiaomi 18 Fold. The library now has 110 profiles.
+- **Data quality:** all 15 are marked `estimated` and third-party: values come from search snippets and spec aggregators, the density is estimated from pixel density, and a few resolutions are recalled or derived (stated in each profile's note). Not added for lack of consistent figures: Honor Magic Vs2 / Vs3, nubia Flip / Flip 2.
+
 ## 0.5.1 — Galaxy Z Fold8 quick button (2026-12-19)
 
 - **Added:** **Galaxy Z Fold8** to the popular devices under the **Fold** tag. The profile itself already existed; its screen size is still marked estimated.

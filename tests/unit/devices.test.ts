@@ -1,4 +1,4 @@
-import { matchesFilter } from '@/devices/search';
+import { matchesFilter, matchesQuery } from '@/devices/search';
 import { describe, expect, it } from 'vitest';
 import { BUILT_IN_DEVICES, DEFAULT_DEVICE_ID, getBuiltInDevice } from '@/devices/profiles';
 import { buildCustomProfile, validateDeviceProfile } from '@/devices/validate';
@@ -180,6 +180,47 @@ describe('availability and release evidence', () => {
     const con = BUILT_IN_DEVICES.filter((d) => matchesFilter(d, 'conceptual', []));
     expect(rel.length + con.length).toBe(BUILT_IN_DEVICES.length);
     expect(con.every((d) => d.availability === 'conceptual')).toBe(true);
+  });
+});
+
+describe('vivo, Tecno, Infinix, nubia and Xiaomi 18 Fold profiles (0.6.0)', () => {
+  const IDS = [
+    'vivo-x-fold6',
+    'vivo-x-fold5',
+    'vivo-x-fold3-pro',
+    'vivo-x-fold3',
+    'vivo-x-fold2',
+    'vivo-x-fold',
+    'vivo-x-flip',
+    'tecno-phantom-v-fold2',
+    'tecno-phantom-v-fold',
+    'tecno-phantom-v-flip2',
+    'tecno-phantom-v-flip',
+    'infinix-zero-flip',
+    'nubia-flip3',
+    'nubia-fold',
+    'xiaomi-18-fold',
+  ];
+  it('exist, are honestly labelled estimated and third-party, and carry a note', () => {
+    for (const id of IDS) {
+      const d = getBuiltInDevice(id)!;
+      expect(d, id).toBeDefined();
+      expect(d.verification, id).toBe('estimated');
+      expect(d.releaseEvidence, id).toBe('third-party');
+      expect(d.notes, id).toMatch(/estimated/i);
+      expect(d.source.url, id).toMatch(/^https:\/\//);
+    }
+  });
+  it('flips fold on a horizontal hinge and books on a vertical one', () => {
+    expect(getBuiltInDevice('vivo-x-flip')!.hinge.axis).toBe('horizontal');
+    expect(getBuiltInDevice('vivo-x-fold5')!.hinge.axis).toBe('vertical');
+  });
+  it('are findable by brand, model and alias', () => {
+    const hit = (q: string) => BUILT_IN_DEVICES.filter((d) => matchesQuery(d, q)).map((d) => d.id);
+    expect(hit('vivo')).toContain('vivo-x-fold5');
+    expect(hit('phantom v flip')).toContain('tecno-phantom-v-flip2');
+    expect(hit('nubia')).toEqual(expect.arrayContaining(['nubia-flip3', 'nubia-fold']));
+    expect(hit('infinix')).toContain('infinix-zero-flip');
   });
 });
 
