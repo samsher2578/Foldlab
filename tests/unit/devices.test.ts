@@ -282,6 +282,51 @@ describe('added tablet profiles (0.8.0 to 0.10.0)', () => {
   });
 });
 
+describe('phone profiles added in 0.11.0', () => {
+  const IDS = [
+    'apple-iphone-17-pro',
+    'apple-iphone-air',
+    'apple-iphone-17e',
+    'samsung-galaxy-s26',
+    'samsung-galaxy-s26-plus',
+    'samsung-galaxy-s26-ultra',
+    'samsung-galaxy-s26-fe',
+    'samsung-galaxy-a36',
+    'google-pixel-10-pro',
+    'google-pixel-10-pro-xl',
+    'oneplus-15',
+    'xiaomi-17',
+  ];
+  it('are single-screen phones, estimated, third-party, portrait and under the Mobile tag', () => {
+    for (const id of IDS) {
+      const d = getBuiltInDevice(id)!;
+      expect(d, id).toBeDefined();
+      expect(d.category, id).toBe('phone');
+      expect(d.postures, id).toEqual(['unfolded']);
+      expect(d.verification, id).toBe('estimated');
+      expect(d.releaseEvidence, id).toBe('third-party');
+      expect(d.main.css.height, id).toBeGreaterThan(d.main.css.width);
+      expect(breakpointOf(d), id).toBe('mobile');
+    }
+  });
+  it('keep the physical resolution and derive the CSS size from the density', () => {
+    expect(getBuiltInDevice('apple-iphone-17-pro')!.main.css).toEqual({ width: 402, height: 874 });
+    expect(getBuiltInDevice('apple-iphone-air')!.main.css).toEqual({ width: 420, height: 912 });
+    expect(getBuiltInDevice('apple-iphone-17e')!.main.css).toEqual({ width: 390, height: 844 });
+    expect(getBuiltInDevice('samsung-galaxy-s26-ultra')!.main.resolution).toEqual({
+      width: 1440,
+      height: 3120,
+    });
+  });
+  it('iPhones get iOS user agents and Android phones keep the Mobile token', () => {
+    const base = 'Mozilla/5.0 Chrome/158.0.0.0 Safari/537.36';
+    expect(buildMobileUserAgent(getBuiltInDevice('apple-iphone-17-pro')!, base).userAgent).toContain(
+      'iPhone',
+    );
+    expect(buildMobileUserAgent(getBuiltInDevice('oneplus-15')!, base).userAgent).toContain('Mobile Safari');
+  });
+});
+
 describe('breakpoint tags', () => {
   it('there is no desktop tag, category or preset', () => {
     expect(BREAKPOINTS.map((b) => b.id)).toEqual(['mobile', 'fold', 'tablet']);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0 — Twelve more phones (2026-12-19)
+
+- **Added:** iPhone 17 Pro, iPhone Air, iPhone 17e; Galaxy S26, S26+, S26 Ultra, S26 FE and A36; Pixel 10 Pro and Pro XL; OnePlus 15; Xiaomi 17, under the **Mobile** tag. All are `estimated` and third-party (resolutions from Apple, Samsung, Google, OnePlus and comparison pages read as search snippets; density estimated). The library now has 147 profiles.
+- **Not added:** Nothing Phone 3, Galaxy A56, Pixel 10a and iPhone 16e (conflicting or unclear figures).
+
 ## 0.10.0 — Ten more tablets (2026-12-19)
 
 - **Added:** Galaxy Tab S10 Ultra, S10+, S9 Ultra and A9+; Xiaomi Pad 7 and Redmi Pad 2 Pro; Honor MagicPad 2; Huawei MatePad Pro 13.2 and MatePad 11.5 (3:2); Lenovo Tab P12. All are `estimated` and third-party (resolutions from manufacturer and comparison pages read as search snippets; density estimated). The library now has 135 profiles.
