@@ -70,30 +70,6 @@ function handheld(
   };
 }
 
-/** Generic desktop/laptop window size (not a product). */
-function desktop(w: number, h: number, label: string): DeviceRow {
-  return {
-    id: `desktop-${w}x${h}`,
-    concept: true,
-    b: 'Generic',
-    f: 'Desktop',
-    m: `${label} ${w}×${h}`,
-    cat: 'desktop',
-    cv: [w, h, 1],
-    mn: [w, h, 1],
-    a: '15',
-    t: 'Foldlab Desktop',
-    src: [
-      'Chrome DevTools Protocol: Emulation',
-      'https://chromedevtools.github.io/devtools-protocol/tot/Emulation/',
-    ],
-    st: 'estimated',
-    post: ['unfolded'],
-    al: ['desktop', 'laptop', 'pc'],
-    note: 'Not a real product. A common desktop window size used as a breakpoint preset (DPR 1).',
-  };
-}
-
 const SINGLE_SCREEN_ROWS: DeviceRow[] = [
   handheld(
     {
@@ -236,10 +212,6 @@ const SINGLE_SCREEN_ROWS: DeviceRow[] = [
     [640, 1024],
     2.5,
   ),
-  desktop(1280, 720, 'Desktop'),
-  desktop(1366, 768, 'Laptop'),
-  desktop(1440, 900, 'Laptop'),
-  desktop(1920, 1080, 'Desktop'),
 ];
 
 const FOLDABLE_ROWS: DeviceRow[] = [

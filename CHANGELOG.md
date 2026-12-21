@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 — Desktop removed (2026-12-19)
+
+- **Removed:** the **Desktop** breakpoint tag, the Desktop filter in the device list and the four generic desktop window presets (1280x720, 1366x768, 1440x900, 1920x1080). The library now has 106 profiles. The **User agent: Desktop** option under Advanced emulation is unchanged. A saved favorite, recent or last device that was a desktop preset simply falls back to the default device.
+
 ## 0.6.0 — More foldables (2026-12-19)
 
 - **Added:** 15 foldables: vivo X Fold, X Fold2, X Fold3, X Fold3 Pro, X Fold5, X Fold6 and X Flip; Tecno Phantom V Fold, V Fold2, V Flip and V Flip2; Infinix Zero Flip; nubia Flip3 and nubia Fold; Xiaomi 18 Fold. The library now has 110 profiles.

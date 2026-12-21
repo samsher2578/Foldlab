@@ -38,13 +38,12 @@ export type DeviceFamily =
   | 'Samsung Galaxy S'
   | 'Samsung Galaxy Tab'
   | 'Google Pixel'
-  | 'Desktop'
   | 'Conceptual'
   | 'Custom';
 
 /** book = folds like a book (vertical hinge in natural portrait); flip = clamshell (horizontal hinge). */
 export type DeviceCategory =
-  'book-foldable' | 'flip-foldable' | 'dual-screen' | 'tri-fold' | 'phone' | 'tablet' | 'desktop';
+  'book-foldable' | 'flip-foldable' | 'dual-screen' | 'tri-fold' | 'phone' | 'tablet';
 
 /** continuous = one flexible panel (fold crease, no gap); dual-screen = two panels with a physical hinge gap. */
 export type DisplayKind = 'continuous' | 'dual-screen';

@@ -137,7 +137,7 @@ export function DeviceInfo({
             </li>
             <li>
               Emulation:{' '}
-              {profile.availability === 'conceptual' && profile.category !== 'desktop'
+              {profile.availability === 'conceptual'
                 ? 'experimental'
                 : profile.emulation === 'partial'
                   ? 'partial'

@@ -42,9 +42,7 @@ test.describe('panel UX (0.3.0)', () => {
 });
 
 test.describe('breakpoint tags', () => {
-  test('tags switch between mobile, fold, tablet and desktop and apply the viewport to the tab', async ({
-    h,
-  }) => {
+  test('tags switch between mobile, fold and tablet and apply the viewport to the tab', async ({ h }) => {
     const { page, tabId } = await h.openSite(`${h.server.origin}/basic.html`);
     const panel = await h.openPanel(tabId);
     await expect(panel.getByTestId('bp-fold')).toHaveAttribute('aria-pressed', 'true');
@@ -56,10 +54,7 @@ test.describe('breakpoint tags', () => {
       page.evaluate(() => ({ w: innerWidth, touch: navigator.maxTouchPoints > 0, ua: navigator.userAgent }));
     await expect.poll(async () => (await probe()).w).toBe(402);
     expect(await probe()).toMatchObject({ touch: true, ua: expect.stringContaining('iPhone') });
-    await panel.getByTestId('bp-desktop').click();
-    await expect.poll(async () => (await probe()).w).toBe(1280);
-    expect((await probe()).touch).toBe(false);
-    expect((await probe()).ua).not.toContain('Mobile');
+    await expect(panel.getByTestId('bp-desktop')).toHaveCount(0);
     await panel.getByTestId('bp-tablet').click();
     await expect.poll(async () => (await probe()).w).toBe(656);
     expect(await probe()).toMatchObject({ touch: true, ua: expect.stringContaining('iPad') });
@@ -82,6 +77,6 @@ test.describe('guide', () => {
     await expect(panel.locator('details.section > summary').last()).toHaveText('Guide');
     await openSection(panel, 'Guide');
     await expect(panel.getByTestId('guide')).toContainText('Quick start');
-    await expect(panel.getByTestId('guide-version')).toHaveText('Foldlab version 0.6.0');
+    await expect(panel.getByTestId('guide-version')).toHaveText('Foldlab version 0.7.0');
   });
 });

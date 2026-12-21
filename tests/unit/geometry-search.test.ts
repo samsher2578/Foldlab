@@ -145,15 +145,7 @@ describe('device library: discoverability and search', () => {
   it('category filters partition the library (tri-fold, dual-screen, flip, book)', () => {
     const count = (f: Parameters<typeof matchesFilter>[1]) =>
       BUILT_IN_DEVICES.filter((d) => matchesFilter(d, f, [])).length;
-    const all = [
-      'book-foldable',
-      'flip-foldable',
-      'dual-screen',
-      'tri-fold',
-      'phone',
-      'tablet',
-      'desktop',
-    ] as const;
+    const all = ['book-foldable', 'flip-foldable', 'dual-screen', 'tri-fold', 'phone', 'tablet'] as const;
     expect(all.reduce((n, f) => n + count(f), 0)).toBe(BUILT_IN_DEVICES.length);
     expect(search('', 'tri-fold')).toEqual(
       expect.arrayContaining(['Galaxy Z TriFold', 'Mate XT Ultimate Design']),

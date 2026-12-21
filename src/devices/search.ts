@@ -12,7 +12,6 @@ export const CATEGORY_LABEL: Record<
   'tri-fold': 'Tri-fold',
   phone: 'Mobile',
   tablet: 'Tablet',
-  desktop: 'Desktop',
   custom: 'Custom',
 };
 
@@ -109,13 +108,12 @@ export const countDevices = (groups: DeviceGroup[]): number =>
   groups.reduce((n, g) => n + g.families.reduce((m, f) => m + f.devices.length, 0), 0);
 
 /** The quick breakpoint tags in the panel. */
-export type Breakpoint = 'mobile' | 'fold' | 'tablet' | 'desktop';
+export type Breakpoint = 'mobile' | 'fold' | 'tablet';
 
 export const BREAKPOINTS: { id: Breakpoint; label: string }[] = [
   { id: 'mobile', label: 'Mobile' },
   { id: 'fold', label: 'Fold' },
   { id: 'tablet', label: 'Tab' },
-  { id: 'desktop', label: 'Desktop' },
 ];
 
 /** A few popular devices per tag, first = default. */
@@ -129,12 +127,10 @@ export const POPULAR: Record<Breakpoint, string[]> = {
     'apple-iphone-duo',
   ],
   tablet: ['apple-ipad-gen-11', 'apple-ipad-pro-11', 'samsung-galaxy-tab-s9'],
-  desktop: ['desktop-1280x720', 'desktop-1366x768', 'desktop-1440x900', 'desktop-1920x1080'],
 };
 
 export function breakpointOf(d: DeviceProfile): Breakpoint {
   if (d.category === 'phone') return 'mobile';
   if (d.category === 'tablet') return 'tablet';
-  if (d.category === 'desktop') return 'desktop';
   return 'fold';
 }

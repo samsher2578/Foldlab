@@ -16,14 +16,7 @@ import { BUILT_IN_DEVICES, DEFAULT_DEVICE_ID } from '@/devices/profiles';
 import { allDevices } from '@/devices/registry';
 import type { DeviceProfile, FoldState } from '@/devices/types';
 import { LIMITS } from '@/devices/validate';
-import {
-  defaultConfig,
-  inputDefaults,
-  foldPatch,
-  resolveEmulation,
-  rotationPatch,
-  shapeOf,
-} from '@/emulation/resolve';
+import { defaultConfig, foldPatch, resolveEmulation, rotationPatch, shapeOf } from '@/emulation/resolve';
 import { ZOOM_MAX, ZOOM_MIN, type SimulationConfig, type ZoomSetting } from '@/emulation/types';
 import { pushRecent, toggleFavorite, type ThemePref } from '@/storage/preferences';
 import type { ConfigPatch } from '@/types/messages';
@@ -107,7 +100,8 @@ export function App() {
     const base = defaultConfig(profileFor(prefs.lastDeviceId));
     return {
       ...base,
-      ...inputDefaults(profileFor(prefs.lastDeviceId), prefs),
+      touch: prefs.touch,
+      userAgentMode: prefs.userAgentMode,
       zoom: prefs.zoom,
       ...draftPatch,
     };
@@ -170,26 +164,6 @@ export function App() {
       updatePrefs((pr) => ({ ...pr, lastDeviceId: id, recents: pushRecent(pr.recents, id) }));
       setVpError(null);
       if (rec) {
-        // Crossing to or from a desktop preset switches touch and user agent, without overwriting the saved choice.
-        const crossesDesktop = (p.category === 'desktop') !== (profile.category === 'desktop');
-        if (crossesDesktop) {
-          await run(() =>
-            call({
-              type: 'update',
-              tabId: rec.tabId,
-              patch: {
-                profileId: id,
-                fold: 'unfolded',
-                orientation: defaultConfig(p).orientation,
-                customViewport: null,
-                customDpr: null,
-                ...inputDefaults(p, prefs),
-              },
-              ...(p.custom ? { customProfile: p } : {}),
-            }),
-          );
-          return;
-        }
         // A newly picked device starts in its own natural orientation (e.g. Surface Duo spans landscape-shaped).
         await change(
           {
@@ -205,7 +179,7 @@ export function App() {
         setDraftPatch({});
       }
     },
-    [rec, change, profileFor, updatePrefs, profile, prefs, run],
+    [rec, change, profileFor, updatePrefs],
   );
 
   const start = useCallback(async () => {

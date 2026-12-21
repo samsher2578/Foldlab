@@ -4,7 +4,6 @@ import { BUILT_IN_DEVICES, DEFAULT_DEVICE_ID, getBuiltInDevice } from '@/devices
 import { buildCustomProfile, validateDeviceProfile } from '@/devices/validate';
 import { breakpointOf, BREAKPOINTS, POPULAR } from '@/devices/search';
 import { buildMobileUserAgent } from '@/emulation/commands';
-import { defaultConfig, inputDefaults } from '@/emulation/resolve';
 
 describe('built-in device library', () => {
   it('every profile passes validation', () => {
@@ -225,22 +224,17 @@ describe('vivo, Tecno, Infinix, nubia and Xiaomi 18 Fold profiles (0.6.0)', () =
 });
 
 describe('breakpoint tags', () => {
+  it('there is no desktop tag, category or preset', () => {
+    expect(BREAKPOINTS.map((b) => b.id)).toEqual(['mobile', 'fold', 'tablet']);
+    expect(
+      BUILT_IN_DEVICES.filter((d) => (d.category as string) === 'desktop' || d.id.startsWith('desktop-')),
+    ).toEqual([]);
+  });
   it('every tag offers popular devices that exist and belong to it', () => {
     for (const { id } of BREAKPOINTS) {
       expect(POPULAR[id].length).toBeGreaterThanOrEqual(3);
       for (const d of POPULAR[id]) expect(breakpointOf(getBuiltInDevice(d)!), d).toBe(id);
     }
-  });
-  it('desktop presets use no touch and a desktop user agent; handhelds follow the preference', () => {
-    const prefs = { touch: true, userAgentMode: 'mobile' as const };
-    const desk = getBuiltInDevice('desktop-1440x900')!;
-    expect(defaultConfig(desk)).toMatchObject({
-      touch: false,
-      userAgentMode: 'desktop',
-      orientation: 'landscape',
-    });
-    expect(inputDefaults(desk, prefs)).toEqual({ touch: false, userAgentMode: 'desktop' });
-    expect(inputDefaults(getBuiltInDevice('apple-iphone-17')!, prefs)).toEqual(prefs);
   });
   it('tablets get tablet user agents', () => {
     const base = 'Mozilla/5.0 Chrome/158.0.0.0 Safari/537.36';

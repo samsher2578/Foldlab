@@ -8,7 +8,7 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
-/** Breakpoint tags (Mobile / Fold / Tab / Desktop) with a few popular devices for the active one. */
+/** Breakpoint tags (Mobile / Fold / Tab) with a few popular devices for the active one. */
 export function BreakpointBar({ devices, selected, recents, onSelect }: Props) {
   const active = breakpointOf(selected);
   const byId = new Map(devices.map((d) => [d.id, d]));

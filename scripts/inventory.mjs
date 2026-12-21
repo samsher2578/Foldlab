@@ -17,7 +17,6 @@ const cat = {
   'tri-fold': 'tri-fold',
   phone: 'phone',
   tablet: 'tablet',
-  desktop: 'desktop',
 };
 const px = (s) => `${s.resolution.width}×${s.resolution.height}`;
 const css = (s) => `${s.css.width}×${s.css.height} @${s.dpr}`;
@@ -46,7 +45,7 @@ const sorted = [...D].sort(
     (b.releasedOn ?? `${b.releaseYear}`).localeCompare(a.releasedOn ?? `${a.releaseYear}`),
 );
 for (const d of sorted) {
-  const hinge = ['phone', 'tablet', 'desktop'].includes(d.category)
+  const hinge = ['phone', 'tablet'].includes(d.category)
     ? '—'
     : d.displayKind === 'dual-screen'
       ? `${d.hinge.axis} gap ${d.hinge.gapCss} CSS px`

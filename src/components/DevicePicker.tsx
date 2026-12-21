@@ -18,7 +18,6 @@ const FILTERS: { id: CategoryFilter; label: string }[] = [
   { id: 'conceptual', label: 'Conceptual' },
   { id: 'phone', label: CATEGORY_LABEL.phone },
   { id: 'tablet', label: CATEGORY_LABEL.tablet },
-  { id: 'desktop', label: CATEGORY_LABEL.desktop },
   { id: 'book-foldable', label: CATEGORY_LABEL['book-foldable'] },
   { id: 'flip-foldable', label: CATEGORY_LABEL['flip-foldable'] },
   { id: 'dual-screen', label: CATEGORY_LABEL['dual-screen'] },

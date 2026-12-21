@@ -1,8 +1,8 @@
 # Foldlab
 
-Test your website on foldable phones, dual-screen devices, phones, tablets and desktop sizes **in a real Chrome tab**.
+Test your website on foldable phones, dual-screen devices, phones and tablets **in a real Chrome tab**.
 
-**Version 0.6.0** · Chrome 120+ · Manifest V3 · Runs entirely on your computer
+**Version 0.7.0** · Chrome 120+ · Manifest V3 · Runs entirely on your computer
 
 ![Foldlab side panel next to a page simulated unfolded and folded](docs/store/store-1-fold-states.png)
 
@@ -38,8 +38,8 @@ It is a **simulation, not real hardware**. Pages are always rendered by Chrome, 
 
 | Feature         | What you get                                                                                |
 | --------------- | ------------------------------------------------------------------------------------------- |
-| Device library  | 110 built-in profiles (103 real products, 7 generic), plus your own custom devices          |
-| Breakpoint tags | One tap for popular **Mobile**, **Fold**, **Tab** and **Desktop** screens                   |
+| Device library  | 106 built-in profiles (103 real products, 3 generic), plus your own custom devices          |
+| Breakpoint tags | One tap for popular **Mobile**, **Fold** and **Tab** screens                                |
 | Fold states     | Unfolded, half-folded and folded, in portrait or landscape                                  |
 | Zoom            | Fit, 100%, 75%, 50% or custom                                                               |
 | Layout audit    | Finds likely layout problems, including content under a hinge                               |
@@ -185,7 +185,7 @@ An extension cannot hide this bar. You can close it with **×** (debugging conti
 
 - Hinge angle, tent and tabletop modes, the screen crease and manufacturer interfaces are not simulated.
 - Tri-fold devices are only partly supported.
-- 64 of the 110 profiles use estimated values. Sources are listed in [docs/DEVICE_INVENTORY.md](docs/DEVICE_INVENTORY.md).
+- 60 of the 106 profiles use estimated values. Sources are listed in [docs/DEVICE_INVENTORY.md](docs/DEVICE_INVENTORY.md).
 - Very long pages are cut off in full-page screenshots.
 
 Full list: [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
