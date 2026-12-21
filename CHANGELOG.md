@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2 — nubia Flip and Flip 2 (2026-12-19)
+
+- **Added:** ZTE nubia Flip 5G (2024) and nubia Flip 2 (2025). Both are `estimated` and third-party: the screen resolutions agree across launch coverage and review sites, but the sources are not manufacturer pages, the density is estimated, and the Flip's Android version is assumed (see each note). The library now has 110 profiles.
+
 ## 0.7.1 — Honor Magic Vs2 and Vs3 (2026-12-19)
 
 - **Added:** HONOR Magic Vs2 (2023-10) and Magic Vs3 (2024-07), China-market models. Both are `estimated`: the Vs2 cover (1060x2376) and the Vs3 inner size (7.92 in) are confirmed by GSMArena, but the Vs3 resolutions are assumed to match the Magic V3 and the Vs2 inner resolution is inferred from its aspect ratio (stated in each profile's note). The library now has 108 profiles.

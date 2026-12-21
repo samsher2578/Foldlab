@@ -182,7 +182,7 @@ describe('availability and release evidence', () => {
   });
 });
 
-describe('vivo, Tecno, Infinix, nubia, Xiaomi 18 Fold and Honor Vs2/Vs3 profiles', () => {
+describe('vivo, Tecno, Infinix, nubia, Xiaomi 18 Fold, Honor Vs2/Vs3 and nubia Flip profiles', () => {
   const IDS = [
     'vivo-x-fold6',
     'vivo-x-fold5',
@@ -201,6 +201,8 @@ describe('vivo, Tecno, Infinix, nubia, Xiaomi 18 Fold and Honor Vs2/Vs3 profiles
     'xiaomi-18-fold',
     'honor-magic-vs3',
     'honor-magic-vs2',
+    'nubia-flip',
+    'nubia-flip-2',
   ];
   it('exist, are honestly labelled estimated and third-party, and carry a note', () => {
     for (const id of IDS) {
