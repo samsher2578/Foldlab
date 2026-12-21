@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.1 — iPhone SE and two tall phones (2026-12-19)
+
+- **Added:** iPhone SE (3rd gen; a 4.7 in, 16:9 screen only 375 CSS px wide), Infinix Note 50 Pro 4G and Tecno Camon 40 (both about 2.26:1, among the tallest). All three are `estimated` and third-party; the density is estimated, and the Tecno model token is assumed. The library now has 209 profiles.
+
 ## 0.15.0 — Eleven more phones (2026-12-19)
 
 - **Added:** iPhone 16, 16 Plus and 14; Pixel 9, 9 Pro XL and 8a; Galaxy A17 5G; POCO X7 Pro; Redmi Note 14 Pro 5G; Realme 14 Pro+; Nothing Phone (2), under the **Mobile** tag. All are `estimated` and third-party (resolutions from Apple, Google, Samsung and comparison pages read as search snippets; density estimated). The library now has 206 profiles.

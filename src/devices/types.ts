@@ -49,6 +49,8 @@ export type DeviceFamily =
   | 'Realme GT'
   | 'POCO F'
   | 'POCO X'
+  | 'Infinix Note'
+  | 'Tecno Camon'
   | 'Honor Phone'
   | 'Huawei Phone'
   | 'Sony Xperia'

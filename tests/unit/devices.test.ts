@@ -282,8 +282,11 @@ describe('added tablet profiles (0.8.0 to 0.10.0)', () => {
   });
 });
 
-describe('phone profiles added in 0.11.0 to 0.15.0', () => {
+describe('phone profiles added in 0.11.0 to 0.15.1', () => {
   const IDS = [
+    'apple-iphone-se-3',
+    'infinix-note-50-pro-4g',
+    'tecno-camon-40',
     'apple-iphone-16',
     'apple-iphone-16-plus',
     'apple-iphone-14',
@@ -370,6 +373,7 @@ describe('phone profiles added in 0.11.0 to 0.15.0', () => {
     expect(getBuiltInDevice('apple-iphone-16')!.main.css).toEqual({ width: 393, height: 852 });
     expect(getBuiltInDevice('apple-iphone-16-plus')!.main.css).toEqual({ width: 430, height: 932 });
     expect(getBuiltInDevice('apple-iphone-14')!.main.css).toEqual({ width: 390, height: 844 });
+    expect(getBuiltInDevice('apple-iphone-se-3')!.main.css).toEqual({ width: 375, height: 667 });
     expect(getBuiltInDevice('apple-iphone-15-pro')!.main.css).toEqual({ width: 393, height: 852 });
     expect(getBuiltInDevice('samsung-galaxy-s26-ultra')!.main.resolution).toEqual({
       width: 1440,
