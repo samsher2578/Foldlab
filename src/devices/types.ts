@@ -35,6 +35,7 @@ export type DeviceFamily =
   | 'nubia Fold'
   | 'Apple iPhone'
   | 'Apple iPad'
+  | 'OnePlus Pad'
   | 'Samsung Galaxy S'
   | 'Samsung Galaxy Tab'
   | 'Google Pixel'

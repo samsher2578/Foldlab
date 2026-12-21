@@ -227,6 +227,44 @@ describe('vivo, Tecno, Infinix, nubia, Xiaomi 18 Fold, Honor Vs2/Vs3 and nubia F
   });
 });
 
+describe('tablet profiles added in 0.8.0', () => {
+  const IDS = [
+    'apple-ipad-pro-13-m5',
+    'apple-ipad-air-13-m4',
+    'apple-ipad-air-11-m4',
+    'apple-ipad-mini-a17-pro',
+    'samsung-galaxy-tab-s11-ultra',
+    'samsung-galaxy-tab-s11',
+    'samsung-galaxy-tab-s10-fe',
+    'oneplus-pad-go-2',
+  ];
+  it('are single-screen tablets, estimated, third-party, portrait and under the Tab tag', () => {
+    for (const id of IDS) {
+      const d = getBuiltInDevice(id)!;
+      expect(d, id).toBeDefined();
+      expect(d.category, id).toBe('tablet');
+      expect(d.postures, id).toEqual(['unfolded']);
+      expect(d.verification, id).toBe('estimated');
+      expect(d.releaseEvidence, id).toBe('third-party');
+      expect(d.main.css.height, id).toBeGreaterThan(d.main.css.width);
+      expect(breakpointOf(d), id).toBe('tablet');
+    }
+  });
+  it('keep the physical resolution and derive the CSS size from the density', () => {
+    const air = getBuiltInDevice('apple-ipad-air-11-m4')!;
+    expect(air.main.resolution).toEqual({ width: 1640, height: 2360 });
+    expect(air.main.css).toEqual({ width: 820, height: 1180 });
+    expect(getBuiltInDevice('apple-ipad-mini-a17-pro')!.main.css).toEqual({ width: 744, height: 1133 });
+  });
+  it('apple tablets get iPad user agents and Android tablets omit the Mobile token', () => {
+    const base = 'Mozilla/5.0 Chrome/158.0.0.0 Safari/537.36';
+    expect(buildMobileUserAgent(getBuiltInDevice('apple-ipad-pro-13-m5')!, base).userAgent).toContain('iPad');
+    expect(buildMobileUserAgent(getBuiltInDevice('samsung-galaxy-tab-s11')!, base).userAgent).not.toContain(
+      'Mobile',
+    );
+  });
+});
+
 describe('breakpoint tags', () => {
   it('there is no desktop tag, category or preset', () => {
     expect(BREAKPOINTS.map((b) => b.id)).toEqual(['mobile', 'fold', 'tablet']);

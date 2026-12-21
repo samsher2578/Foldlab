@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 — More tablets (2026-12-19)
+
+- **Added:** 8 tablets under the **Tab** tag: iPad Pro 13 (M5), iPad Air 13 (M4), iPad Air 11 (M4), iPad mini (A17 Pro), Galaxy Tab S11 Ultra, Galaxy Tab S11, Galaxy Tab S10 FE and OnePlus Pad Go 2. All are `estimated` and third-party: resolutions come from Apple, OnePlus, PhoneArena and review pages (read as search snippets), and the density is estimated (Apple tablets use 2x; Android tablets are noted individually). The library now has 118 profiles.
+
 ## 0.7.2 — nubia Flip and Flip 2 (2026-12-19)
 
 - **Added:** ZTE nubia Flip 5G (2024) and nubia Flip 2 (2025). Both are `estimated` and third-party: the screen resolutions agree across launch coverage and review sites, but the sources are not manufacturer pages, the density is estimated, and the Flip's Android version is assumed (see each note). The library now has 110 profiles.
