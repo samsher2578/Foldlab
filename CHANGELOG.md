@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 — Honor Magic Vs2 and Vs3 (2026-12-19)
+
+- **Added:** HONOR Magic Vs2 (2023-10) and Magic Vs3 (2024-07), China-market models. Both are `estimated`: the Vs2 cover (1060x2376) and the Vs3 inner size (7.92 in) are confirmed by GSMArena, but the Vs3 resolutions are assumed to match the Magic V3 and the Vs2 inner resolution is inferred from its aspect ratio (stated in each profile's note). The library now has 108 profiles.
+
 ## 0.7.0 — Desktop removed (2026-12-19)
 
 - **Removed:** the **Desktop** breakpoint tag, the Desktop filter in the device list and the four generic desktop window presets (1280x720, 1366x768, 1440x900, 1920x1080). The library now has 106 profiles. The **User agent: Desktop** option under Advanced emulation is unchanged. A saved favorite, recent or last device that was a desktop preset simply falls back to the default device.
