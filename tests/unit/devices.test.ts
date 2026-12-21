@@ -352,6 +352,22 @@ describe('phone profiles added in 0.11.0 to 0.13.0', () => {
   });
 });
 
+describe('foldables added in 0.13.2', () => {
+  it('Pura X Max, Galaxy W25, vivo X Fold+ and FlexPai 2 are estimated, third-party and foldable', () => {
+    for (const id of ['huawei-pura-x-max', 'samsung-galaxy-w25', 'vivo-x-fold-plus', 'royole-flexpai-2']) {
+      const d = getBuiltInDevice(id)!;
+      expect(d, id).toBeDefined();
+      expect(d.verification, id).toBe('estimated');
+      expect(d.releaseEvidence, id).toBe('third-party');
+      expect(d.postures.length, id).toBeGreaterThan(1);
+      expect(breakpointOf(d), id).toBe('fold');
+    }
+    expect(getBuiltInDevice('huawei-pura-x-max')!.hinge.axis).toBe('horizontal');
+    expect(getBuiltInDevice('royole-flexpai-2')!.emulation).toBe('partial');
+    expect(getBuiltInDevice('samsung-galaxy-w25')!.notes).toMatch(/ASSUMED/);
+  });
+});
+
 describe('Galaxy W26', () => {
   it('is a book-style foldable with the same screens as the Fold7, honestly labelled', () => {
     const w = getBuiltInDevice('samsung-galaxy-w26')!;

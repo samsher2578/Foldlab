@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.2 — Four more foldables (2026-12-19)
+
+- **Added:** Huawei Pura X Max (wide foldable, global launch December 2026), Samsung Galaxy W25 (China), vivo X Fold+ (2022) and Royole FlexPai 2 (2020). All are `estimated` and third-party. Assumptions are stated in each note: the Pura X Max hinge is horizontal (reviews call it a wide flip-style foldable), the W25 cover equals the Fold Special Edition it is based on, and the FlexPai 2 second screen on the back is not represented (partial emulation). The library now has 176 profiles.
+- **Still missing:** Galaxy W25 Flip, W24 and W27, Xiaomi MIX Fold 5, Honor Magic V Flip3 and V Purse, foldable laptops (no usable figures or no confirmed release).
+
 ## 0.13.1 — Galaxy W26 (2026-12-19)
 
 - **Added:** Samsung Galaxy W26 (China-exclusive, October 2025), a book-style foldable with an 8.0 in inner screen (2184x1968) and a 6.5 in cover (1080x2520). `estimated` and third-party: the density is set equal to the Galaxy Z Fold7 (same screens) and the user-agent model token is assumed. The library now has 172 profiles.
